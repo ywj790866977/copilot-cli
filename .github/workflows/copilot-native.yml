@@ -1,0 +1,151 @@
+name: Copilot native packages
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish all seven packages to npm after the builds pass
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: copilot-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+      - run: npm --prefix fork test
+      - run: npm --prefix fork run brand
+      - run: git diff --exit-code
+  build:
+    needs: validate
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+            id: linux-x64
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            id: linux-arm64
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+            id: darwin-x64
+          - target: aarch64-apple-darwin
+            runner: macos-15
+            id: darwin-arm64
+          - target: x86_64-pc-windows-msvc
+            runner: windows-2025
+            id: win32-x64
+          - target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+            id: win32-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.12"
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends binutils make pkg-config libcap-dev
+      - name: Select native binaries
+        shell: bash
+        run: |
+          binaries="codex codex-code-mode-host codex-exec-server"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            binaries+=" codex-command-runner codex-windows-sandbox-setup"
+          fi
+          echo "COPILOT_BINARIES=$binaries" >> "$GITHUB_ENV"
+      - name: Build with upstream Cargo action
+        uses: ./.github/actions/build-cargo-package-binaries
+        with:
+          target: ${{ matrix.target }}
+          binaries: ${{ env.COPILOT_BINARIES }}
+          build-mode: release
+      - name: Check Rust formatting and configuration directory tests
+        shell: bash
+        working-directory: codex-rs
+        run: |
+          cargo fmt --all -- --check
+          cargo test -p codex-utils-home-dir --lib --target ${{ matrix.target }}
+      - name: Assemble canonical runtime
+        run: node fork/tools/build-runtime.mjs --target ${{ matrix.target }}
+      - name: Prepare npm packages
+        run: node fork/tools/prepare-npm.mjs --target ${{ matrix.target }} --runtime-dir dist/copilot-runtime/${{ matrix.target }}
+      - name: Pack platform package
+        run: node fork/tools/pack-npm.mjs --directory dist/copilot-npm/platform-${{ matrix.id }}
+      - name: Pack main package
+        run: node fork/tools/pack-npm.mjs
+      - name: Smoke-test actual npm tarballs
+        run: node fork/tools/smoke-install.mjs
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: copilot-${{ matrix.id }}
+          path: dist/copilot-npm/tarballs/*-${{ matrix.id }}-*.tgz
+          if-no-files-found: error
+          compression-level: 0
+  collect:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: copilot-*
+          path: dist/copilot-artifacts
+          merge-multiple: true
+      - name: Pack main package once
+        run: node fork/tools/pack-npm.mjs --destination dist/copilot-artifacts
+      - name: Validate complete publication plan
+        run: node fork/tools/publish-npm.mjs
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: copilot-all-npm-packages
+          path: dist/copilot-artifacts/*.tgz
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    if: inputs.publish
+    needs: collect
+    runs-on: ubuntu-24.04
+    environment: npm
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: copilot-all-npm-packages
+          path: dist/copilot-artifacts
+      - name: Publish platform packages first and main package last
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node fork/tools/publish-npm.mjs --publish

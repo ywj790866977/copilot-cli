@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use std::fs::File;
 use std::io::Read;
 use std::io::Write;
@@ -66,7 +67,7 @@ fn startup_finishes_when_launcher_restores_blocking_input() -> Result<()> {
         return Err(std::io::Error::last_os_error().into());
     }
     terminal.write_input(b"\x1b[1;1R")?;
-    while !terminal.screen_contains("OpenAI Codex") {
+    while !terminal.screen_contains("Copilot CLI") {
         terminal.ensure_running()?;
         ensure!(Instant::now() < deadline, "startup hung on blocking input");
         terminal.read_output(Duration::from_millis(/*millis*/ 50))?;
@@ -309,7 +310,7 @@ fn default_owned_screen_entry_paints_before_sync_ends_and_exit_clears_inline_dra
     first_frame.process(&terminal.output[..end]);
     let first_contents = first_frame.screen().contents();
     ensure!(
-        first_contents.contains("OpenAI Codex")
+        first_contents.contains("Copilot CLI")
             && first_contents.contains("Ask Codex to do anything"),
         "owned-screen synchronization ended before its first complete loading frame:\n{first_contents}"
     );
@@ -565,7 +566,7 @@ impl PtyCodex {
             self.read_output(Duration::from_millis(/*millis*/ 50))?;
             self.answer_startup_queries()?;
 
-            if self.palette_answered && self.screen_contains("OpenAI Codex") {
+            if self.palette_answered && self.screen_contains("Copilot CLI") {
                 return Ok(());
             }
 

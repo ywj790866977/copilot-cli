@@ -1,0 +1,11 @@
+OpenAI Codex
+Copyright 2025 OpenAI
+
+This project includes code derived from [Ratatui](https://github.com/ratatui/ratatui), licensed under the MIT license.
+Copyright (c) 2016-2022 Florian Dehau
+Copyright (c) 2023-2025 The Ratatui Developers
+
+Independent Copilot CLI derivative distribution.
+Modified packaging, command name, display branding and configuration defaults.
+Based on OpenAI Codex CLI. Not affiliated with OpenAI or GitHub.
+See UPSTREAM.json for the original source revision.

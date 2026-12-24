@@ -5,3 +5,9 @@ codex-rs/skills/src/assets/samples/create-statusline/references/ui-extensions-ve
 codex-rs/skills/src/assets/samples/create-statusline/references/statusline.d.ts linguist-generated
 third_party/voice/sources.json text eol=lf
 patches/v8_array_sort_elements_kind.patch text eol=lf
+
+# Independent Copilot CLI distribution
+fork/** text eol=lf
+README.fork.md text eol=lf
+# Rendered terminal buffers retain fixed-width trailing padding.
+codex-rs/tui/**/*.snap whitespace=-blank-at-eol

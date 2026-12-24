@@ -1,0 +1,31 @@
+name: Copilot fork checks
+on:
+  push:
+    branches-ignore: ["upstream/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fork-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+      - run: npm --prefix fork test
+      - run: npm --prefix fork run brand
+      - run: git diff --exit-code
+      - run: node fork/tools/pack-npm.mjs
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: main-package-${{ matrix.os }}
+          path: dist/copilot-npm/tarballs/*.tgz
+          if-no-files-found: error

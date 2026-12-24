@@ -1,8 +1,9 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/status/tests.rs
 expression: rendered
 ---
-  >_ OpenAI Codex (v0.0.0)
+  >_ Copilot CLI (v0.0.0)
 
   Model:           gpt-5.6-sol (reasoning none, summaries auto)
   Model provider:  server-ollama

@@ -1,0 +1,40 @@
+{
+  "name": "@your-company/copilot-cli",
+  "version": "0.180.0-fork.1",
+  "description": "Copilot CLI — independent derivative of OpenAI Codex CLI",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ywj790866977/copilot-cli",
+    "directory": "fork/npm"
+  },
+  "codexUpstream": {
+    "version": "0.180.0",
+    "commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "copilot": "bin/copilot.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin/copilot.js",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "UPSTREAM.json"
+  ],
+  "optionalDependencies": {
+    "@your-company/copilot-cli-linux-x64": "0.180.0-fork.1",
+    "@your-company/copilot-cli-linux-arm64": "0.180.0-fork.1",
+    "@your-company/copilot-cli-darwin-x64": "0.180.0-fork.1",
+    "@your-company/copilot-cli-darwin-arm64": "0.180.0-fork.1",
+    "@your-company/copilot-cli-win32-x64": "0.180.0-fork.1",
+    "@your-company/copilot-cli-win32-arm64": "0.180.0-fork.1"
+  }
+}

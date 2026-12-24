@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use std::collections::HashMap;
 use std::io::IsTerminal;
 use std::path::PathBuf;
@@ -268,7 +269,7 @@ impl EventProcessor for EventProcessorWithHumanOutput {
     ) {
         const VERSION: &str = env!("CARGO_PKG_VERSION");
         self.output
-            .stderr(format_args!("OpenAI Codex v{VERSION}\n--------"));
+            .stderr(format_args!("Copilot CLI v{VERSION}\n--------"));
         for (key, value) in
             config_summary_entries(config, session_configured_event, workspace_roots)
         {

@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/tests/realtime_requests.rs
 expression: "normalize_voice_snapshot_directory(&format!(\"Other task:\\n{other_ui}\\nRestored owner:\\n{}\\n{rendered}\",\nrender_bottom_popup(&app.chat_widget, 80)), &app.config.cwd,)"
 ---
@@ -16,7 +17,7 @@ Restored owner:
   gpt-test default · /tmp/project
   ? for shortcuts
 
-  >_ OpenAI Codex (v0.0.0)
+  >_ Copilot CLI (v0.0.0)
      /tmp/project
 
 › spoken partial completed

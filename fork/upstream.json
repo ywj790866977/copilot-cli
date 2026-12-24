@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/openai/codex.git",
+  "tag": "rust-v0.180.0",
+  "version": "0.180.0",
+  "commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
+  "releasedAt": "2026-12-23T01:47:07Z",
+  "checkedOn": "2026-12-24"
+}

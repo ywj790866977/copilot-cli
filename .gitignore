@@ -94,3 +94,9 @@ CHANGELOG.ignore.md
 # Python bytecode files
 __pycache__/
 *.pyc
+
+# Independent Copilot CLI distribution
+/work/
+/dist/copilot-npm/
+/dist/copilot-runtime/
+/dist/copilot-artifacts/

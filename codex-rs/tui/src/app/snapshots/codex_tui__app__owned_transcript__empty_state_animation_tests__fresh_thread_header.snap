@@ -1,10 +1,11 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/empty_state_animation_tests.rs
 expression: "format!(\"enabled:\\n{}\\n---\\ndisabled:\\n{}\", text(after), text(&before))"
 ---
 enabled:
 
-  >_ OpenAI Codex (v0.0.0)
+  >_ Copilot CLI (v0.0.0)
      /tmp/project
 
 
@@ -50,7 +51,7 @@ enabled:
 ---
 disabled:
 
-  >_ OpenAI Codex (v0.0.0)
+  >_ Copilot CLI (v0.0.0)
      /tmp/project
 
 

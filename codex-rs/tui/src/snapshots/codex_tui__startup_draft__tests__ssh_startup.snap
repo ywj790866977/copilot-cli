@@ -1,10 +1,11 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/startup_draft_tests.rs
 expression: "frames.join(\"\\n---\\n\").replace(crate::version::CODEX_CLI_VERSION, \"<VERSION>\")"
 ---
 prefer_inline_screen=false, owned=true
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ Copilot CLI (v<VERSION>)
      loading
 
 
@@ -22,7 +23,7 @@ prefer_inline_screen=false, owned=true
 ---
 prefer_inline_screen=true, owned=false
 
-  >_ OpenAI Codex (v<VERSION>)
+  >_ Copilot CLI (v<VERSION>)
      loading
 
 

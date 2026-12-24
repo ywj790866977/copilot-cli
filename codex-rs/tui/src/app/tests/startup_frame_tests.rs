@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Startup handoff preserves the loading frame until replayed cells can replace it.
 
 use super::*;
@@ -303,7 +304,7 @@ async fn owned_startup_preserves_loading_until_resume_replay_is_applied() -> Res
         if has_answer {
             assert!(rendered.contains("Retained answer after resume."));
         } else {
-            assert!(rendered.contains("OpenAI Codex"));
+            assert!(rendered.contains("Copilot CLI"));
         }
         tui.set_owned_screen(/*owned*/ false)?;
         app_server.shutdown().await?;

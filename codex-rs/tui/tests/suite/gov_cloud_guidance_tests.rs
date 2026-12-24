@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Verify startup acknowledgment, quit without saving, and restart suppression.
 
 use super::*;
@@ -36,7 +37,7 @@ fn gov_cloud_startup_persists_only_acknowledgment() -> Result<()> {
                     ensure!(status.success(), "quit exited with {status}");
                     break;
                 }
-            } else if terminal.screen_contains("OpenAI Codex") {
+            } else if terminal.screen_contains("Copilot CLI") {
                 break;
             }
             ensure!(Instant::now() < deadline, "{action} did not complete");

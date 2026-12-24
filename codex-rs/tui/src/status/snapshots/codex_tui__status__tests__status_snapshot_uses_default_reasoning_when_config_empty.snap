@@ -1,8 +1,9 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/status/tests.rs
 expression: sanitized
 ---
-  >_ OpenAI Codex (v0.0.0)
+  >_ Copilot CLI (v0.0.0)
 
   Visit https://chatgpt.com/settings/usage for up-to-date
   information on rate limits and credits

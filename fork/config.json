@@ -1,0 +1,8 @@
+{
+  "packageName": "@your-company/copilot-cli",
+  "command": "copilot",
+  "displayName": "Copilot CLI",
+  "homeDirectory": ".copilot-cli",
+  "revision": 1,
+  "repositoryUrl": "https://github.com/ywj790866977/copilot-cli"
+}
