@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Selection must retain backend provenance even when native thread IDs collide.
 
 use super::start_recording_app_server;
@@ -87,7 +88,7 @@ async fn foreign_backend_selection_cannot_resume_same_id_or_unarchive() -> Resul
             &target,
             action,
             Err(color_eyre::eyre::eyre!(
-                "session {thread_id} is archived. Run `codex unarchive {thread_id}`"
+                "session {thread_id} is archived. Run `copilot unarchive {thread_id}`"
             )),
             async || panic!("foreign targets must not ask to unarchive"),
         )

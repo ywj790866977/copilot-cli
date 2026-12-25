@@ -1,4 +1,5 @@
-//! Shared implementation for `codex archive`, `codex delete`, and `codex unarchive`.
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
+//! Shared implementation for `copilot archive`, `copilot delete`, and `copilot unarchive`.
 //!
 //! The CLI commands are thin app-server clients: resolve a user-provided UUID or exact session
 //! name, then call the corresponding app-server RPC.

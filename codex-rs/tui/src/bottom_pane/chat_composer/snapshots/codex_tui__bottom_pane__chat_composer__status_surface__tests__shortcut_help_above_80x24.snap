@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/bottom_pane/chat_composer/status_surface_tests.rs
 expression: text
 ---
@@ -28,7 +29,7 @@ expression: text
   └──────────────────────────────────────────────────────────────────────┘
   /keymap customize
 
-› Ask Codex
+› Ask Copilot CLI
 
 
 

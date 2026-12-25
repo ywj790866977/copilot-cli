@@ -1,5 +1,5 @@
 {
-  "name": "@your-company/copilot-cli",
+  "name": "@ywj790866977/copilot-cli",
   "version": "0.180.0-fork.1",
   "description": "Copilot CLI — independent derivative of OpenAI Codex CLI",
   "license": "Apache-2.0",
@@ -30,11 +30,11 @@
     "UPSTREAM.json"
   ],
   "optionalDependencies": {
-    "@your-company/copilot-cli-linux-x64": "0.180.0-fork.1",
-    "@your-company/copilot-cli-linux-arm64": "0.180.0-fork.1",
-    "@your-company/copilot-cli-darwin-x64": "0.180.0-fork.1",
-    "@your-company/copilot-cli-darwin-arm64": "0.180.0-fork.1",
-    "@your-company/copilot-cli-win32-x64": "0.180.0-fork.1",
-    "@your-company/copilot-cli-win32-arm64": "0.180.0-fork.1"
+    "@ywj790866977/copilot-cli-linux-x64": "0.180.0-fork.1",
+    "@ywj790866977/copilot-cli-linux-arm64": "0.180.0-fork.1",
+    "@ywj790866977/copilot-cli-darwin-x64": "0.180.0-fork.1",
+    "@ywj790866977/copilot-cli-darwin-arm64": "0.180.0-fork.1",
+    "@ywj790866977/copilot-cli-win32-x64": "0.180.0-fork.1",
+    "@ywj790866977/copilot-cli-win32-arm64": "0.180.0-fork.1"
   }
 }

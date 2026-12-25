@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Coverage for history-cell rendering, wrapping, and transcript behavior.
 
 use super::*;
@@ -974,7 +975,7 @@ fn error_event_bedrock_expired_signature_snapshot() {
         user_message: Some(
             "Amazon Bedrock rejected the request because its AWS signature has expired. \
 Refresh your AWS credentials and retry. If `AWS_BEARER_TOKEN_BEDROCK` is set, update or \
-unset it, then restart Codex"
+unset it, then restart Copilot CLI"
                 .to_string(),
         ),
         url: Some("https://bedrock-mantle.us-east-2.api.aws/openai/v1/responses".to_string()),

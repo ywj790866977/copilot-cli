@@ -1,6 +1,7 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/user_verification_tests.rs
 assertion_line: 275
 expression: rendered
 ---
-⚠ The local Codex binary could not complete user verification.
+⚠ The local Copilot CLI binary could not complete user verification.

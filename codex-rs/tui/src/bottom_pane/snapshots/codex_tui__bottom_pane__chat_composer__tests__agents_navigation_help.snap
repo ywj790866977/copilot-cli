@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/bottom_pane/chat_composer.rs
 expression: terminal.backend()
 ---
@@ -23,7 +24,7 @@ expression: terminal.backend()
 "                                                                                "
 "  /keymap customize                                                             "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› Ask Copilot CLI to do anything                                                "
 "                                                                                "
 "                                                                                "
 "                                                                                "

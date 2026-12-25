@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: rendered
 ---
@@ -12,7 +13,7 @@ expression: rendered
 "                                                            "
 " voice ● listening                  f9 mute     /voice stop "
 "                                                            "
-"› Ask Codex to do anything                                  "
+"› Ask Copilot CLI to do anything                            "
 "                                                            "
 "  GPT-5.6-Sol default · /tmp/project                        "
 "  ? for shortcuts                                           "

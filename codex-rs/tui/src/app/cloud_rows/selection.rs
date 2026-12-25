@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Focus the real editor immediately. Enable sending only after Cloud confirms ownership.
 
 use super::*;
@@ -132,7 +133,9 @@ impl App {
         if saved && !matches!(&rows.handle, Some(h) if Box::pin(verify(h)).await) {
             rows.reset();
             self.cloud_account_access_lost(owner);
-            self.add_session_picker_error("Check your Cloud sign-in and reopen Codex.".into());
+            self.add_session_picker_error(
+                "Check your Cloud sign-in and reopen Copilot CLI.".into(),
+            );
             return Ok(());
         }
         let login = Arc::downgrade(&rows.login);
@@ -296,7 +299,9 @@ impl App {
             // Don't offer unarchive against an unverified account.
             self.chat_widget.cloud_task_login = std::sync::Weak::new();
             self.chat_widget.fail_cloud_connection();
-            self.add_session_picker_error("Check your Cloud sign-in and reopen Codex.".into());
+            self.add_session_picker_error(
+                "Check your Cloud sign-in and reopen Copilot CLI.".into(),
+            );
         }
         self.finish_thread_input_drain(tui, ThreadTransition::DiscardTypeahead);
     }

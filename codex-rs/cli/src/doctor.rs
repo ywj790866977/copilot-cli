@@ -1,4 +1,5 @@
-//! Implements the `codex doctor` diagnostic report.
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
+//! Implements the `copilot doctor` diagnostic report.
 //!
 //! Doctor is intentionally read-mostly: checks inspect the current installation,
 //! configuration, authentication, terminal, state paths, and bounded reachability
@@ -156,7 +157,7 @@ const REMOTE_TERMINAL_ENV_VARS: &[&str] = &[
 const NARROW_TERMINAL_COLUMNS: u16 = 80;
 const NARROW_TERMINAL_ROWS: u16 = 24;
 
-/// Options for building a local Codex diagnostic report.
+/// Options for building a local Copilot CLI diagnostic report.
 ///
 /// The command runs the full diagnostic set unless `--network-only` is selected.
 /// Human output includes detailed diagnostics by default; --summary keeps the terminal output
@@ -693,7 +694,7 @@ fn config_overrides_from_interactive(
     }
 }
 
-/// JSON support report emitted by `codex doctor --json`.
+/// JSON support report emitted by `copilot doctor --json`.
 ///
 /// The report is keyed by check id so support tooling can fetch paths like
 /// `checks["terminal.metadata"]` without scanning arrays. Human rendering can

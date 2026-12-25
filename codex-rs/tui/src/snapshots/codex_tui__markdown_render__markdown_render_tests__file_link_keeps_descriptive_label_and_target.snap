@@ -1,5 +1,6 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/markdown_render_tests.rs
 expression: rendered
 ---
-Your codex launcher automatically adds those overrides (project/dotslash-gen/bin/codex:1105), even though you did not specify any.
+Your copilot launcher automatically adds those overrides (project/dotslash-gen/bin/codex:1105), even though you did not specify any.

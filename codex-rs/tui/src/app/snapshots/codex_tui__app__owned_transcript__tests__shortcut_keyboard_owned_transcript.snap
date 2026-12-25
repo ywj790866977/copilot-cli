@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/owned_transcript_tests.rs
 expression: normalize_snapshot_paths(buffer_text(buffer))
 ---
@@ -22,7 +23,7 @@ expression: normalize_snapshot_paths(buffer_text(buffer))
   └──────────────────────────────────────────────────────────────────────┘
   /keymap customize
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   gpt-test default · /tmp/project
   ? / esc close

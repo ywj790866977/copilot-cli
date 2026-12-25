@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Confirms explicit database migration and reports the shared migrator's results.
 //! Other SQLite clients must remain stopped during replacement, and NFS must enforce
 //! cross-client POSIX locks.
@@ -112,6 +113,6 @@ pub(crate) async fn run(
         println!("No databases found.");
         return Ok(());
     }
-    println!("Migration completed successfully. You can restart Codex.");
+    println!("Migration completed successfully. You can restart Copilot CLI.");
     Ok(())
 }

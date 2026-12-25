@@ -245,7 +245,7 @@ pub(crate) fn getting_started() -> PlainHistoryCell {
         Line::from(vec![
             "  ".into(),
             "/init".into(),
-            " - create an AGENTS.md file with instructions for Codex".dim(),
+            " - create an AGENTS.md file with instructions for Copilot CLI".dim(),
         ]),
         Line::from(vec![
             "  ".into(),
@@ -255,7 +255,7 @@ pub(crate) fn getting_started() -> PlainHistoryCell {
         Line::from(vec![
             "  ".into(),
             "/permissions".into(),
-            " - choose what Codex is allowed to do".dim(),
+            " - choose what Copilot CLI is allowed to do".dim(),
         ]),
         Line::from(vec![
             "  ".into(),

@@ -1,10 +1,11 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: normalized_backend_snapshot(terminal.backend())
 ---
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› Ask Copilot CLI to do anything                                                "
 "                                                                                "
 "  GPT-5.5                                                                       "
 "  ? for shortcuts                                     Pursuing goal (40K / 50K) "

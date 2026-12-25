@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Platform-specific app actions and small global shortcuts.
 //!
 //! This module owns platform state used by `App`, the side-conversation return shortcut predicate,
@@ -171,7 +172,8 @@ impl App {
         if self.windows_sandbox.pending_setup.is_some() {
             if self.windows_sandbox.setup_started_at.is_none() {
                 self.chat_widget.add_info_message(
-                    "Windows sandbox setup is still running. Restart Codex to retry.".to_string(),
+                    "Windows sandbox setup is still running. Restart Copilot CLI to retry."
+                        .to_string(),
                     /*hint*/ None,
                 );
             }
@@ -227,7 +229,7 @@ impl App {
             })) => {}
             Err(_) => {
                 self.chat_widget.add_error_message(
-                    "Windows sandbox setup request timed out. Waiting for completion; restart Codex if it does not finish."
+                    "Windows sandbox setup request timed out. Waiting for completion; restart Copilot CLI if it does not finish."
                         .to_string(),
                 );
             }

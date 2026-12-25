@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Approval, denial, and review-status transcript cells.
 
 use super::*;
@@ -141,7 +142,7 @@ pub fn new_approval_decision_cell(
                     vec![
                         actor.subject().into(),
                         "persisted".bold(),
-                        " Codex network access to ".into(),
+                        " Copilot CLI network access to ".into(),
                         Span::from(target).dim(),
                     ],
                 ),

@@ -1,5 +1,6 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/questions_tests.rs
 expression: "render_bottom_popup(&chat, 80).lines().next().unwrap()"
 ---
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything

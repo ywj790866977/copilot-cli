@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use super::helpers::drain_insert_history_transcript;
 use super::*;
 use codex_app_server_protocol::AuthRecoveryNotification;
@@ -983,7 +984,7 @@ async fn thread_settings_updated_during_replay_restores_effort_without_animating
         chat.handle_server_notification(settings(ReasoningEffortConfig::Ultra), replay);
         insta::assert_snapshot!(render_bottom_popup(&chat, /*width*/ 80), @"
         ────────────────────────────────────────────────────────────────────────────────
-        » Ask Codex to do anything
+        » Ask Copilot CLI to do anything
         ────────────────────────────────────────────────────────────────────────────────
           gpt-5.2 ultra
           ? for shortcuts
@@ -2662,7 +2663,7 @@ async fn sqlite_log_write_warning_is_visible_in_warnings() {
     chat.handle_server_notification(
         ServerNotification::Warning(WarningNotification {
             thread_id: None,
-            message: "Codex couldn't save diagnostic logs to its local database. Use /feedback with logs included before closing Codex, or run `codex doctor` for diagnostics.".to_string(),
+            message: "Codex couldn't save diagnostic logs to its local database. Use /feedback with logs included before closing Codex, or run `copilot doctor` for diagnostics.".to_string(),
         }),
         /*replay_kind*/ None,
     );

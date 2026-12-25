@@ -1,12 +1,13 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
 > Set up Google Cloud Vertex AI
 
   Enter an absolute file path on the
-host running Codex, or press Enter to
-use Application Default Credentials
+host running Copilot CLI, or press Enter
+to use Application Default Credentials
 (ADC).
 
   Credential file (optional): -adc.json

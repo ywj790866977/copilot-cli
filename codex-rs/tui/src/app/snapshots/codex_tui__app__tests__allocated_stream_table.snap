@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/tests.rs
 expression: normalize_snapshot_paths(frame.as_str())
 ---
@@ -22,7 +23,7 @@ history-39
    five six seven        white orange
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   gpt-test default · /tmp/project
   ? for shortcuts

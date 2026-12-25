@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/daemon_menu_tests.rs
 assertion_line: 223
 expression: "render_bottom_popup(&app.chat_widget, 80)"
@@ -7,10 +8,10 @@ expression: "render_bottom_popup(&app.chat_widget, 80)"
   Running daemon: v0.153.0
 
 
-› 1. Install latest public stable
+› 1. Show update instructions
   2. Use this CLI build
-     Restart background server (disabled)  Codex hasn't verified it manages this
-                                           server. Restart it where it was
-                                           started.
+     Restart background server (disabled)  Copilot CLI hasn't verified it
+                                           manages this server. Restart it where
+                                           it was started.
 
   enter select · esc back

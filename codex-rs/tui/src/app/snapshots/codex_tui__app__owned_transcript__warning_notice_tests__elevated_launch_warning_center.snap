@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/warning_notice_tests.rs
 expression: screen(&tui)
 ---
@@ -17,7 +18,7 @@ expression: screen(&tui)
   Warnings · 1 of 1 · Startup
 
   Running as administrator: shared background server disabled. To enable it,
-  restart Codex in a terminal without administrator permissions.
+  restart Copilot CLI in a terminal without administrator permissions.
 
 
 

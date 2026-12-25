@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/device_login_tests.rs
 expression: terminal.backend().to_string()
 ---
@@ -12,7 +13,7 @@ expression: terminal.backend().to_string()
 
   ABCD-EFGH
 
-  Continue only if you started this login in Codex. If a website or another
-person gave you this code, cancel.
+  Continue only if you started this login in Copilot CLI. If a website or
+another person gave you this code, cancel.
 
   Press esc to cancel

@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Status line configuration view for customizing the TUI status bar.
 //!
 //! This module provides an interactive picker for selecting which items appear
@@ -76,7 +77,7 @@ pub(crate) enum StatusLineItem {
     )]
     ProjectRoot,
 
-    /// Hostname of the machine running Codex.
+    /// Hostname of the machine running Copilot CLI.
     Hostname,
 
     /// Current git branch name (if in a repository).
@@ -114,7 +115,7 @@ pub(crate) enum StatusLineItem {
     /// Remaining usage on the secondary rate limit.
     WeeklyLimit,
 
-    /// Codex application version.
+    /// Copilot CLI application version.
     CodexVersion,
 
     /// Total context window size in tokens.

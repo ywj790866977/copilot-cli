@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Diagnoses whether Codex update paths target the running installation.
 //!
 //! Update diagnostics combine cached version metadata, install-channel hints,
@@ -51,6 +52,20 @@ const DESKTOP_UPDATE_URL: &str =
 /// warning instead of failing doctor outright; update freshness is useful
 /// support context but should not mask more direct install/config failures.
 pub(super) async fn updates_check(config: &Config) -> DoctorCheck {
+    const COPILOT_ENABLE_UPSTREAM_UPDATE_PROBES: bool = false;
+    if !COPILOT_ENABLE_UPSTREAM_UPDATE_PROBES {
+        return DoctorCheck::new(
+            "updates.status",
+            "updates",
+            CheckStatus::Ok,
+            "independent distribution uses manual updates",
+        )
+        .details(vec![
+            "Upstream update probes are disabled for this distribution.".to_string(),
+            "Update with npm install -g @ywj790866977/copilot-cli@latest, or install a newer local npm tarball.".to_string(),
+        ]);
+    }
+
     let current_exe = std::env::current_exe().ok();
     let install_context = doctor_install_context(current_exe.as_deref());
     let mut details = vec![
@@ -389,11 +404,11 @@ fn push_cached_version_details(details: &mut Vec<String>, version_file: &Path) {
 
 fn update_action_label(context: &InstallContext) -> &'static str {
     match &context.method {
-        InstallMethod::Npm => "npm install -g @openai/codex",
-        InstallMethod::Bun => "bun install -g @openai/codex",
-        InstallMethod::VitePlus => "vp install -g @openai/codex",
-        InstallMethod::Pnpm => "pnpm add -g @openai/codex",
-        InstallMethod::Brew => "brew upgrade --cask codex",
+        InstallMethod::Npm => "npm install -g @ywj790866977/copilot-cli",
+        InstallMethod::Bun => "bun install -g @ywj790866977/copilot-cli",
+        InstallMethod::VitePlus => "vp install -g @ywj790866977/copilot-cli",
+        InstallMethod::Pnpm => "pnpm add -g @ywj790866977/copilot-cli",
+        InstallMethod::Brew => "npm install -g @ywj790866977/copilot-cli@latest",
         InstallMethod::Standalone { .. } => "standalone installer",
         InstallMethod::Other => "manual or unknown",
     }
@@ -691,14 +706,14 @@ mod tests {
                 method: InstallMethod::Npm,
                 package_layout: None,
             }),
-            "npm install -g @openai/codex"
+            "npm install -g @ywj790866977/copilot-cli"
         );
         assert_eq!(
             update_action_label(&InstallContext {
                 method: InstallMethod::Pnpm,
                 package_layout: None,
             }),
-            "pnpm add -g @openai/codex"
+            "pnpm add -g @ywj790866977/copilot-cli"
         );
         assert_eq!(
             update_action_label(&InstallContext {

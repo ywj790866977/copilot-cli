@@ -149,7 +149,7 @@ enum Subcommand {
     #[clap(hide = true)]
     TcpTunnel(codex_tcp_tunnel::Args),
 
-    /// Run Codex non-interactively.
+    /// Run Copilot CLI non-interactively.
     #[clap(visible_alias = "e")]
     Exec(ExecCli),
 
@@ -159,17 +159,17 @@ enum Subcommand {
     /// Manage login.
     Login(LoginCommand),
 
-    /// Supply the existing Codex login to Git's credential-helper protocol.
+    /// Supply the existing Copilot CLI login to Git's credential-helper protocol.
     #[clap(hide = true)]
     GitCredential(codex_cli::GitCredentialArgs),
 
     /// Remove stored authentication credentials.
     Logout(LogoutCommand),
 
-    /// Manage external MCP servers for Codex.
+    /// Manage external MCP servers for Copilot CLI.
     Mcp(McpCli),
 
-    /// Manage Codex plugins.
+    /// Manage Copilot CLI plugins.
     Plugin(PluginCli),
 
     /// [experimental] Run the app server or related tooling.
@@ -178,23 +178,20 @@ enum Subcommand {
     /// [experimental] Manage the app-server daemon with remote control enabled.
     RemoteControl(RemoteControlCommand),
 
-    /// Launch the Desktop app (opens the app installer if missing).
+    /// Launch the upstream Codex Desktop app (opens its installer if missing).
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     App(app_cmd::AppCommand),
 
     /// Generate shell completion scripts.
     Completion(CompletionCommand),
 
-    /// Update Codex to the latest version.
-    ///
-    /// If automatic updates are enabled, this also updates the managed background
-    /// server. Restarting the server may interrupt active or queued work.
+    /// Show update instructions for this independent distribution.
     Update,
 
-    /// Diagnose local Codex installation, config, auth, and runtime health.
+    /// Diagnose local Copilot CLI installation, config, auth, and runtime health.
     Doctor(DoctorCommand),
 
-    /// Run commands within a Codex-provided sandbox.
+    /// Run commands within a Copilot CLI-provided sandbox.
     Sandbox(SandboxCommand),
 
     /// Debugging tools.
@@ -313,7 +310,7 @@ struct ReviewCommand {
     #[clap(flatten)]
     conversation: codex_exec::ConversationOptions,
 
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of Copilot CLI.
     #[arg(long = "strict-config", default_value_t = false)]
     strict_config: bool,
 
@@ -403,7 +400,7 @@ struct SessionArchiveConfigOverrides {
     #[clap(flatten)]
     shared: SharedCliOptions,
 
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of Copilot CLI.
     #[arg(long = "strict-config", default_value_t = false)]
     strict_config: bool,
 
@@ -594,7 +591,7 @@ struct AppServerCommand {
     #[command(flatten)]
     code_mode_host: codex_app_server::AppServerCodeModeHostArgs,
 
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of Copilot CLI.
     #[arg(long = "strict-config", default_value_t = false)]
     strict_config: bool,
 
@@ -659,7 +656,7 @@ enum AppServerSubcommand {
     /// [experimental] Generate JSON Schema for the app server protocol.
     GenerateJsonSchema(GenerateJsonSchemaCommand),
 
-    /// [internal] Generate internal JSON Schema artifacts for Codex tooling.
+    /// [internal] Generate internal JSON Schema artifacts for Copilot CLI tooling.
     #[clap(hide = true)]
     GenerateInternalJsonSchema(GenerateInternalJsonSchemaCommand),
 }
@@ -805,8 +802,8 @@ fn run_update_action(
 ) -> anyhow::Result<()> {
     if let UpdateAction::Daemon(source) = action {
         let executable = cli_executable
-            .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching Codex CLI"))?;
-        println!("Updating the local background server...");
+            .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching Copilot CLI"))?;
+        println!("Running background server maintenance...");
         let status = std::process::Command::new(executable)
             .args(source.command_args())
             .env(codex_app_server_daemon::telemetry::HANDOFF_ENV, "1")
@@ -815,12 +812,20 @@ fn run_update_action(
             status.success(),
             "Daemon update failed with status {status}"
         );
-        println!("Relaunch Codex to reconnect.");
+        println!("Relaunch Copilot CLI to reconnect.");
+        return Ok(());
+    }
+    // Independent distribution unsupported update channel.
+    if matches!(
+        action,
+        UpdateAction::BrewUpgrade | UpdateAction::StandaloneUnix | UpdateAction::StandaloneWindows
+    ) {
+        println!("Run `copilot update` for independent distribution update instructions.");
         return Ok(());
     }
     println!();
     let cmd_str = action.command_str();
-    println!("Updating Codex via `{cmd_str}`...");
+    println!("Updating Copilot CLI via `{cmd_str}`...");
     let status = {
         #[cfg(windows)]
         {
@@ -864,7 +869,7 @@ fn run_update_action(
     if !status.success() {
         anyhow::bail!("`{cmd_str}` failed with status {status}");
     }
-    println!("\n🎉 Update ran successfully! Please restart Codex.");
+    println!("\n🎉 Update ran successfully! Please restart Copilot CLI.");
     Ok(())
 }
 
@@ -886,11 +891,20 @@ fn resolve_windows_update_command_from_path(
 }
 
 async fn run_update_command(root_config_overrides: &CliConfigOverrides) -> anyhow::Result<()> {
+    // Use the independent distribution update channel.
+    const COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;
+    if !COPILOT_ENABLE_UPSTREAM_UPDATES {
+        println!(
+            "Update Copilot CLI with npm install -g @ywj790866977/copilot-cli@latest, or install a newer local npm tarball."
+        );
+        return Ok(());
+    }
+
     #[cfg(debug_assertions)]
     {
         let _ = root_config_overrides;
         anyhow::bail!(
-            "`codex update` is not available in debug builds. Install a release build of Codex to use this command."
+            "`copilot update` is not available in debug builds. Install a release build of Copilot CLI to use this command."
         );
     }
 
@@ -898,7 +912,7 @@ async fn run_update_command(root_config_overrides: &CliConfigOverrides) -> anyho
     {
         let Some(action) = codex_tui::get_update_action() else {
             anyhow::bail!(
-                "Could not detect the Codex installation method. Please update manually: https://developers.openai.com/codex/cli/"
+                "Could not detect the Copilot CLI installation method. Please update manually: https://developers.openai.com/codex/cli/"
             );
         };
         update_cli_and_daemon(action, root_config_overrides).await
@@ -911,6 +925,12 @@ async fn update_cli_and_daemon(
     root_config_overrides: &CliConfigOverrides,
 ) -> anyhow::Result<()> {
     use anyhow::Context;
+
+    const COPILOT_ENABLE_AUTOMATIC_DAEMON_REPLACEMENT: bool = false;
+    if !COPILOT_ENABLE_AUTOMATIC_DAEMON_REPLACEMENT {
+        run_update_action(action, /*cli_executable*/ None)?;
+        return Ok(());
+    }
 
     // A replacement server would inherit this invocation's executor and credentials.
     let pending = if codex_login::is_workload_identity_selected() {
@@ -949,7 +969,7 @@ async fn update_cli_and_daemon(
         Ok(())
     }
     .await
-    .context("CLI update succeeded, but the background server update failed. Run `codex app-server daemon update` or use `/daemon` in Codex to retry. If the server failed to restart, run `codex app-server daemon start`.")
+    .context("CLI update succeeded, but the background server update failed. Run `copilot app-server daemon update` or use `/daemon` in Codex to retry. If the server failed to restart, run `copilot app-server daemon start`.")
 }
 
 fn run_execpolicycheck(cmd: ExecPolicyCheckCommand) -> anyhow::Result<()> {
@@ -1189,7 +1209,7 @@ async fn dispatch_cli(
         && let Some(command_endpoint) = &options.remote
         && root_endpoint != command_endpoint
     {
-        anyhow::bail!("`codex {command}` received conflicting remote server endpoints");
+        anyhow::bail!("`copilot {command}` received conflicting remote server endpoints");
     }
     let root_remote = agents_options
         .and_then(|options| options.remote.remote.clone())
@@ -1226,7 +1246,7 @@ async fn dispatch_cli(
             );
             if open_agents_overview {
                 if interactive.prompt.is_some() || !interactive.images.is_empty() {
-                    anyhow::bail!("`codex agents` does not accept an initial prompt or images");
+                    anyhow::bail!("`copilot agents` does not accept an initial prompt or images");
                 }
                 if root_remote.is_some()
                     && (interactive.oss
@@ -1244,7 +1264,7 @@ async fn dispatch_cli(
                             }))
                 {
                     anyhow::bail!(
-                        "`codex agents` cannot apply local provider or additional-directory overrides to a remote server"
+                        "`copilot agents` cannot apply local provider or additional-directory overrides to a remote server"
                     );
                 }
                 interactive.agents_overview = true;
@@ -1300,7 +1320,7 @@ async fn dispatch_cli(
                 && let Some(exec_endpoint) = &exec_cli.remote
                 && root_endpoint != exec_endpoint
             {
-                anyhow::bail!("`codex exec` received conflicting remote server endpoints");
+                anyhow::bail!("`copilot exec` received conflicting remote server endpoints");
             }
             exec_cli.remote = exec_cli.remote.or(root_remote);
             exec_cli.remote_auth_token_env = exec_cli
@@ -1406,7 +1426,7 @@ async fn dispatch_cli(
             if subcommand.is_some() {
                 anyhow::ensure!(
                     server_startup == codex_utils_cli::ServerStartupOptions::default(),
-                    "server startup flags require a direct `codex app-server` launch. For a managed daemon, set these options in config.toml."
+                    "server startup flags require a direct `copilot app-server` launch. For a managed daemon, set these options in config.toml."
                 );
             }
             let legacy_option_warnings = server_startup.apply(&mut root_config_overrides);
@@ -1591,6 +1611,19 @@ async fn dispatch_cli(
                         check_package_ownership: false,
                         ..
                     } => {
+                        const COPILOT_ENABLE_UPSTREAM_DAEMON_UPDATES: bool = false;
+                        if !COPILOT_ENABLE_UPSTREAM_DAEMON_UPDATES {
+                            if matches!(
+                                daemon_cli.subcommand,
+                                AppServerDaemonSubcommand::PidUpdateLoop { .. }
+                            ) {
+                                return Ok(None);
+                            }
+                            anyhow::bail!(
+                                "Upstream daemon downloads are disabled. Use `copilot app-server daemon update --from-cli` to install the running independent distribution."
+                            );
+                        }
+
                         let cli_overrides = root_config_overrides
                             .parse_overrides()
                             .map_err(anyhow::Error::msg)?;
@@ -1968,7 +2001,7 @@ async fn dispatch_cli(
             #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
             {
                 let _ = loader_overrides;
-                anyhow::bail!("`codex sandbox` is not supported on this operating system");
+                anyhow::bail!("`copilot sandbox` is not supported on this operating system");
             }
         }
         Some(Subcommand::Debug(DebugCommand { subcommand })) => match subcommand {
@@ -2132,7 +2165,7 @@ fn profile_v2_for_subcommand<'a>(
             subcommand: DebugSubcommand::PromptInput(_),
         }) => Ok(Some(profile_v2)),
         _ => anyhow::bail!(
-            "--profile only applies to runtime commands, `codex mcp`, and `codex migrate-nfs-db`: `codex`, `codex exec`, `codex review`, `codex resume`, `codex queue`, `codex archive`, `codex delete`, `codex unarchive`, `codex fork`, `codex mcp`, `codex migrate-nfs-db`, `codex sandbox`, and `codex debug prompt-input`."
+            "--profile only applies to runtime commands, `copilot mcp`, and `copilot migrate-nfs-db`: `copilot`, `copilot exec`, `copilot review`, `copilot resume`, `copilot queue`, `copilot archive`, `copilot delete`, `copilot unarchive`, `copilot fork`, `copilot mcp`, `copilot migrate-nfs-db`, `copilot sandbox`, and `copilot debug prompt-input`."
         ),
     }
 }
@@ -2422,12 +2455,12 @@ fn reject_remote_mode_for_subcommand(
 ) -> anyhow::Result<()> {
     if let Some(remote) = remote {
         anyhow::bail!(
-            "`--remote {remote}` is only supported for interactive TUI commands, not `codex {subcommand}`"
+            "`--remote {remote}` is only supported for interactive TUI commands, not `copilot {subcommand}`"
         );
     }
     if remote_auth_token_env.is_some() {
         anyhow::bail!(
-            "`--remote-auth-token-env` is only supported for interactive TUI commands, not `codex {subcommand}`"
+            "`--remote-auth-token-env` is only supported for interactive TUI commands, not `copilot {subcommand}`"
         );
     }
     Ok(())
@@ -2457,12 +2490,12 @@ fn reject_unsupported_worktree_for_subcommand(
         None => Ok(()),
         Some(Subcommand::Fork(command)) if command.session_id.is_some() && !command.last => Ok(()),
         Some(Subcommand::Fork(_)) => {
-            anyhow::bail!("`codex fork --worktree` requires an explicit session ID")
+            anyhow::bail!("`copilot fork --worktree` requires an explicit session ID")
         }
         Some(Subcommand::Exec(command)) => match &command.command {
             None | Some(ExecCommand::Fork(_)) => Ok(()),
             Some(ExecCommand::Resume(_)) => anyhow::bail!(
-                "`--worktree` cannot resume an existing session; use `codex exec fork --worktree`"
+                "`--worktree` cannot resume an existing session; use `copilot exec fork --worktree`"
             ),
             Some(ExecCommand::Review(_)) => {
                 anyhow::bail!("`--worktree` is not supported for code review")
@@ -2470,7 +2503,7 @@ fn reject_unsupported_worktree_for_subcommand(
         },
         _ => {
             anyhow::bail!(
-                "`--worktree` supports new interactive sessions, `codex fork`, `codex exec`, and `codex exec fork`"
+                "`--worktree` supports new interactive sessions, `copilot fork`, `copilot exec`, and `copilot exec fork`"
             )
         }
     }
@@ -2496,7 +2529,7 @@ fn reject_root_strict_config_for_subcommand(
 /// flag should be rejected after parsing.
 ///
 /// `--strict-config` is parsed on the root interactive CLI so commands like
-/// `codex --strict-config` continue to work for the TUI and for wrappers that
+/// `copilot --strict-config` continue to work for the TUI and for wrappers that
 /// forward root options into another command shape. Clap will still accept that
 /// root flag before the dispatcher knows which subcommand the user selected, so
 /// unsupported subcommands need an explicit post-parse reject path.
@@ -2563,7 +2596,7 @@ fn reject_strict_config_for_unsupported_subcommand(
     subcommand: &str,
 ) -> anyhow::Result<()> {
     if strict_config {
-        anyhow::bail!("`--strict-config` is not supported for `codex {subcommand}`");
+        anyhow::bail!("`--strict-config` is not supported for `copilot {subcommand}`");
     }
     Ok(())
 }
@@ -2725,7 +2758,7 @@ fn confirm(prompt: &str) -> std::io::Result<bool> {
     Ok(answer.eq_ignore_ascii_case("y") || answer.eq_ignore_ascii_case("yes"))
 }
 
-/// Build the final `TuiCli` for a `codex resume` invocation.
+/// Build the final `TuiCli` for a `copilot resume` invocation.
 fn finalize_resume_interactive(
     mut interactive: TuiCli,
     root_config_overrides: CliConfigOverrides,
@@ -2736,7 +2769,7 @@ fn finalize_resume_interactive(
     mut resume_cli: TuiCli,
 ) -> TuiCli {
     // Start with the parsed interactive CLI so resume shares the same
-    // configuration surface area as `codex` without additional flags.
+    // configuration surface area as `copilot` without additional flags.
     // Clap assigns the first positional to `session_id`. With `--last`, reinterpret it as the
     // prompt when no second positional prompt was provided.
     let resume_session_id = if last && resume_cli.prompt.is_none() {
@@ -2757,7 +2790,7 @@ fn finalize_resume_interactive(
     interactive
 }
 
-/// Build the final `TuiCli` for a `codex fork` invocation.
+/// Build the final `TuiCli` for a `copilot fork` invocation.
 fn finalize_fork_interactive(
     mut interactive: TuiCli,
     root_config_overrides: CliConfigOverrides,
@@ -2767,7 +2800,7 @@ fn finalize_fork_interactive(
     mut fork_cli: TuiCli,
 ) -> TuiCli {
     // Start with the parsed interactive CLI so fork shares the same
-    // configuration surface area as `codex` without additional flags.
+    // configuration surface area as `copilot` without additional flags.
     // Clap assigns the first positional to `session_id`. With `--last`, reinterpret it as the
     // prompt when no second positional prompt was provided.
     let fork_session_id = if last && fork_cli.prompt.is_none() {
@@ -4460,7 +4493,7 @@ enabled = true
 
         assert_eq!(
             err.to_string(),
-            "`--strict-config` is not supported for `codex mcp`"
+            "`--strict-config` is not supported for `copilot mcp`"
         );
 
         let cli = MultitoolCli::try_parse_from(["codex", "--strict-config", "remote-control"])
@@ -4473,7 +4506,7 @@ enabled = true
 
         assert_eq!(
             err.to_string(),
-            "`--strict-config` is not supported for `codex remote-control`"
+            "`--strict-config` is not supported for `copilot remote-control`"
         );
     }
 
@@ -4489,7 +4522,7 @@ enabled = true
 
         assert_eq!(
             err.to_string(),
-            "`--strict-config` is not supported for `codex app-server proxy`"
+            "`--strict-config` is not supported for `copilot app-server proxy`"
         );
     }
 

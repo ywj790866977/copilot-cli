@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Slash-command input parsing, cursor detection, and completion helpers.
 //!
 //! The numeric auto-submit path used by the slash popup performs the same pending-paste expansion
@@ -794,7 +795,7 @@ mod tests {
             /*has_input_focus*/ true,
             AppEventSender::new(tx),
             /*enhanced_keys_supported*/ false,
-            "Ask Codex to do anything".to_string(),
+            "Ask Copilot CLI to do anything".to_string(),
             /*disable_paste_burst*/ false,
         )
     }

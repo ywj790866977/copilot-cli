@@ -1,10 +1,11 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/keymap_setup.rs
 expression: rendered
 ---
 Keypress Inspector
-Press any key to see what Codex receives. Esc is inspected; Ctrl+C closes.
-Tip: Codex can only inspect keys your terminal sends.
+Press any key to see what Copilot CLI receives. Esc is inspected; Ctrl+C closes.
+Tip: Copilot CLI can only inspect keys your terminal sends.
 
 Detected: ⌃в
 Config key: ctrl-в

@@ -1,11 +1,12 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/external_agent_config_migration/mod.rs
 expression: rendered
 ---
 
   > Choose what to import
   Choose items to import.
-  Codex may add files to your current project folder.
+  Copilot CLI may add files to your current project folder.
   Your existing setup will not be changed.
   Home
   › [x] Settings

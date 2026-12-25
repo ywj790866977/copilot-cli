@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Keeps the server version notice and local maintenance guidance in the overview.
 
 use super::*;
@@ -63,7 +64,7 @@ impl App {
                     ServerVersionNoticeKind::Different => "≠",
                 };
             Some(format!(
-                "Service v{server} {comparison} Codex CLI v{client_version}{guidance}"
+                "Service v{server} {comparison} Copilot CLI v{client_version}{guidance}"
             ))
         });
     }

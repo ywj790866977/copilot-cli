@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use codex_app_server_protocol::ExternalAgentConfigMigrationItem;
 use codex_app_server_protocol::ExternalAgentConfigMigrationItemType;
 use std::collections::BTreeSet;
@@ -56,7 +57,7 @@ pub(crate) fn external_agent_config_migration_groups(
             } else {
                 format!("Projects ({project_count})")
             },
-            description: "Add Codex files alongside your existing project files",
+            description: "Add Copilot CLI files alongside your existing project files",
             item_indices: projects,
         });
     }

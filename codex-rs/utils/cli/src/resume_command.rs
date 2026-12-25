@@ -1,4 +1,5 @@
-//! Shared formatting for user-facing `codex resume` command hints.
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
+//! Shared formatting for user-facing `copilot resume` command hints.
 
 use codex_protocol::ThreadId;
 use codex_shell_command::parse_command::shlex_join;

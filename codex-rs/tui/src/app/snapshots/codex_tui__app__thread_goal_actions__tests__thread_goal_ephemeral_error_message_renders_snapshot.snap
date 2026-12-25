@@ -5,5 +5,5 @@ expression: terminal.backend()
 
 
 ■ Goals need a saved session. This session is temporary.
-Run `codex` to start a saved session, or `codex resume` / `/resume` to
-reopen one.
+Run `copilot` to start a saved session, or `copilot resume` / `/resume`
+to reopen one.

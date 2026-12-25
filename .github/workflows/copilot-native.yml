@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: "24"
+      - run: node fork/tools/ensure-baseline.mjs
       - run: npm --prefix fork test
       - run: npm --prefix fork run brand
       - run: git diff --exit-code
@@ -85,7 +86,7 @@ jobs:
         shell: bash
         working-directory: codex-rs
         run: |
-          cargo fmt --all -- --check
+          node ../fork/tools/check-rust-format.mjs
           cargo test -p codex-utils-home-dir --lib --target ${{ matrix.target }}
       - name: Assemble canonical runtime
         run: node fork/tools/build-runtime.mjs --target ${{ matrix.target }}
@@ -97,6 +98,23 @@ jobs:
         run: node fork/tools/pack-npm.mjs
       - name: Smoke-test actual npm tarballs
         run: node fork/tools/smoke-install.mjs
+      - name: Pack standalone Windows npm installer
+        if: runner.os == 'Windows'
+        run: node fork/tools/pack-windows.mjs --target ${{ matrix.target }} --runtime-dir dist/copilot-runtime/${{ matrix.target }} --destination dist/windows-standalone
+      - name: Test standalone Windows npm installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tarball = Get-ChildItem -LiteralPath dist/windows-standalone -Filter *.tgz | Select-Object -First 1
+          node fork/tools/smoke-windows.mjs --tarball $tarball.FullName --report dist/windows-standalone/validation.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        if: runner.os == 'Windows'
+        with:
+          name: windows-standalone-${{ matrix.id }}
+          path: dist/windows-standalone/*
+          if-no-files-found: error
+          compression-level: 0
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: copilot-${{ matrix.id }}

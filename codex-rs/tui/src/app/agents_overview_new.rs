@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Creates empty sessions from the command center without interrupting other agents.
 //! Worktrees start at the repository default branch and bind only the new session.
 
@@ -204,10 +205,13 @@ impl App {
                     );
                     if !matches!(self.app_server_target, AppServerTarget::Embedded) {
                         message.push_str(
-                            " If the server restarts, Codex will reconnect automatically.",
+                            " If the server restarts, Copilot CLI will reconnect automatically.",
                         );
                     }
-                    (Some("Codex's background server is shutting down"), message)
+                    (
+                        Some("Copilot CLI's background server is shutting down"),
+                        message,
+                    )
                 } else {
                     (None, format!("Failed to start session: {error}"))
                 };

@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 #![cfg(test)]
 //! Exercise a provider selection with input owned by the Windows console reader.
 use super::InputConsole;
@@ -136,7 +137,7 @@ async fn unfinished_paste_cannot_open_the_picker() {
     tokio::time::resume();
     let error = result.unwrap_err();
     assert_eq!(error.kind(), io::ErrorKind::TimedOut);
-    insta::assert_snapshot!(error.to_string(), @"Timed out waiting for terminal input to finish. Restart Codex and paste after startup.");
+    insta::assert_snapshot!(error.to_string(), @"Timed out waiting for terminal input to finish. Restart Copilot CLI and paste after startup.");
     console.inject("last\x1b[201~");
     read_keys(&mut tui, &mut draft, /*millis*/ 100).await;
     assert_eq!(draft.take_draft().text, "first\nlast");

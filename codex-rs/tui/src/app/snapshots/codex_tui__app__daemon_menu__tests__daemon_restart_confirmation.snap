@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
@@ -12,7 +13,7 @@ expression: "render_bottom_popup(&app.chat_widget, 80)"
 
       Restart background server?
       Active or queued work in other chats may be interrupted.
-      Codex will reconnect automatically.
+      Copilot CLI will reconnect automatically.
 
 
     › 1. Cancel
@@ -25,4 +26,4 @@ expression: "render_bottom_popup(&app.chat_widget, 80)"
 
 
 
-  Service v0.153.0 < Codex CLI v0.154.0 · /daemon
+  Service v0.153.0 < Copilot CLI v0.154.0 · /daemon

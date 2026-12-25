@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\nwidth).replace(r\"C:\\cli-build\\bin\\codex\", \"/x/cli-build/bin/codex\")"
 ---
@@ -8,12 +9,12 @@ expression: "render_bottom_popup(&app.chat_widget,\nwidth).replace(r\"C:\\cli-bu
   No tasks yet
 
 
-
-      Update daemon and exit Codex?
-      Install the latest public stable release. Restore production
-      updates; keep your automatic-update setting.
+      Continue and exit the CLI?
+      Show independent distribution update instructions. No package will
+      be downloaded automatically.
       This may restart the daemon and interrupt active or queued work.
-      Codex exits to update in this terminal. Relaunch it afterward.
+      The CLI exits to run this action in the terminal. Relaunch it
+      afterward.
 
 
     › 1. Cancel
@@ -25,4 +26,4 @@ expression: "render_bottom_popup(&app.chat_widget,\nwidth).replace(r\"C:\\cli-bu
 
 
 
-  Service v0.153.0 < Codex CLI v0.154.0 · /daemon
+  Service v0.153.0 < Copilot CLI v0.154.0 · /daemon

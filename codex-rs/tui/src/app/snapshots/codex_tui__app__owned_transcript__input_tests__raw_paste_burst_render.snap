@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/owned_transcript_input_tests.rs
 expression: "format!(\"Before first draw:\\n{before_draw}\\n\\nAfter flush:\\n{}\", screen(&tui))"
 ---
@@ -23,7 +24,7 @@ Before paste
 
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   GPT-5.6-Sol default · /tmp/project
   ? for shortcuts

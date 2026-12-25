@@ -3,12 +3,14 @@ import { join } from 'node:path';
 import { ROOT, settings, readJson, writeJson } from './common.mjs';
 import { replaceChecked, rustNotice, rebrandSnapshot } from './branding.mjs';
 import { prepareMain } from './packaging.mjs';
+import { applyPresentation } from './presentation.mjs';
+import { applyUpdateChannels } from './update-channels.mjs';
 const { config, upstream, version } = settings();
 const statePath = join(ROOT, 'fork/branding-state.json');
 const previous = existsSync(statePath) ? readJson(statePath) : { displayName: 'OpenAI Codex', command: 'codex', homeDirectory: '.codex', packageName: '@your-company/copilot-cli' };
 const pending = new Map();
 function edit(file, transform) {
-  const text = readFileSync(join(ROOT, file), 'utf8').replaceAll('\r\n', '\n');
+  const text = pending.get(file) ?? readFileSync(join(ROOT, file), 'utf8').replaceAll('\r\n', '\n');
   const updated = transform(text);
   if (text !== updated) pending.set(file, updated);
 }
@@ -18,6 +20,16 @@ edit('codex-rs/cli/src/main.rs', text => {
   text = replaceChecked(text, '    override_usage = "' + previous.command + ' [OPTIONS] [PROMPT]\\n       ' + previous.command + ' [OPTIONS] <COMMAND> [ARGS]"', '    override_usage = "' + config.command + ' [OPTIONS] [PROMPT]\\n       ' + config.command + ' [OPTIONS] <COMMAND> [ARGS]"');
   if (text.includes('    name = "' + previous.command + '",')) text = replaceChecked(text, '    name = "' + previous.command + '",', '    name = "' + config.command + '",');
   if (!text.includes('    name = "' + config.command + '",')) text = replaceChecked(text, '    author,\n    version,', '    author,\n    name = "' + config.command + '",\n    version,');
+  const updateSignature = 'async fn run_update_command(root_config_overrides: &CliConfigOverrides) -> anyhow::Result<()> {';
+  const updateMessage = display => 'Update ' + display + ' with npm install -g ';
+  const message = updateMessage(config.displayName) + config.packageName + '@latest, or install a newer local npm tarball.';
+  const oldMessage = updateMessage(previous.displayName) + previous.packageName + '@latest, or install a newer local npm tarball.';
+  if (!text.includes('// Use the independent distribution update channel.')) {
+    text = replaceChecked(text, updateSignature, updateSignature + '\n    // Use the independent distribution update channel.\n    const COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;\n    if !COPILOT_ENABLE_UPSTREAM_UPDATES {\n        println!(\n            "' + message + '"\n        );\n        return Ok(());\n    }\n');
+  } else {
+    text = replaceChecked(text, oldMessage, message);
+  }
+  text = replaceChecked(text, '    /// Update Codex to the latest version.\n    ///\n    /// If automatic updates are enabled, this also updates the managed background\n    /// server. Restarting the server may interrupt active or queued work.', '    /// Show update instructions for this independent distribution.');
   text = text.replaceAll('the generic \u0060codex\u0060 command name', 'the generic \u0060' + config.command + '\u0060 command name');
   text = replaceChecked(text, '    let name = "' + (text.includes('    let name = "codex";') ? 'codex' : previous.command) + '";', '    let name = "' + config.command + '";');
   return rustNotice(text);
@@ -32,6 +44,7 @@ edit('codex-rs/utils/home-dir/src/lib.rs', text => {
 });
 edit('codex-rs/tui/src/updates.rs', text => {
   if (!text.includes('const COPILOT_ENABLE_UPSTREAM_UPDATES')) text = replaceChecked(text, 'pub fn get_upgrade_version(config: &Config)', '// Update this independent distribution with npm install -g ' + config.packageName + '@latest.\nconst COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;\n\npub fn get_upgrade_version(config: &Config)');
+  text = text.replaceAll('// Update this independent distribution with npm install -g ' + previous.packageName + '@latest.', '// Update this independent distribution with npm install -g ' + config.packageName + '@latest.');
   text = replaceChecked(text, 'if !config.check_for_update_on_startup || is_source_build_version(CODEX_CLI_VERSION) {', 'if !COPILOT_ENABLE_UPSTREAM_UPDATES\n        || !config.check_for_update_on_startup\n        || is_source_build_version(CODEX_CLI_VERSION)\n    {', 2);
   return rustNotice(text);
 });
@@ -52,10 +65,6 @@ function visit(dir) {
 }
 visit('codex-rs/tui');
 edit('codex-rs/exec/src/event_processor_with_human_output.rs', text => rustNotice(replaceChecked(text, 'OpenAI Codex v{VERSION}', config.displayName + ' v{VERSION}')));
-edit('README.md', text => {
-  const banner = '<!-- copilot-fork:start -->\n# ' + config.displayName + '\n\nIndependent derivative distribution based on OpenAI Codex CLI. Not affiliated with OpenAI or GitHub.\n\nRead [the fork guide](README.fork.md) for installation, building and upstream updates. The original upstream README is preserved below.\n<!-- copilot-fork:end -->\n\n';
-  return banner + text.replace(/^<!-- copilot-fork:start -->[\s\S]*?<!-- copilot-fork:end -->\r?\n\r?\n/, '');
-});
 edit('README.fork.md', text => {
   const rows = {
     '上游稳定版': upstream.version, '上游标签': upstream.tag, '上游提交': upstream.commit,
@@ -65,11 +74,20 @@ edit('README.fork.md', text => {
   };
   for (const [label, value] of Object.entries(rows)) text = text.replace(new RegExp('\\| ' + label + ' \\| [^\\n]+ \\|'), '| ' + label + ' | ' + value + ' |');
   const oldPackage = previous.packageName || '@your-company/copilot-cli';
-  if (oldPackage !== config.packageName) text = text.replaceAll(oldPackage, config.packageName);
+  if (oldPackage !== config.packageName) {
+    text = text.replaceAll(oldPackage, config.packageName);
+    const tarballPrefix = name => name.replace(/^@/, '').replaceAll('/', '-');
+    text = text.replaceAll(tarballPrefix(oldPackage) + '-', tarballPrefix(config.packageName) + '-');
+  }
   return text;
 });
+applyUpdateChannels({ config, previous, edit });
+applyPresentation({ config, previous, upstream, version, edit, pending });
 // Verify every source anchor before writing anything.
-for (const [file, content] of pending) writeFileSync(join(ROOT, file), content);
+for (const [file, content] of pending) {
+  mkdirSync(join(ROOT, file, '..'), { recursive: true });
+  writeFileSync(join(ROOT, file), content);
+}
 // Keep OpenAI-specific release and automation jobs out of the fork's active workflows.
 const workflows = join(ROOT, '.github/workflows');
 mkdirSync(join(ROOT, '.github/upstream-workflows'), { recursive: true });

@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/composer_submission.rs
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 ---
@@ -8,7 +9,7 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
   ↳ [Pasted Content 1006 chars]
     ⇧← edit last queued message
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   GPT-5.6-Sol default · /tmp/project
   ? for shortcuts

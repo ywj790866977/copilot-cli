@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/backend_banners_tests.rs
 assertion_line: 62
 expression: rendered
@@ -7,7 +8,7 @@ expression: rendered
   Ask your owner for credits or switch to another model.
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   test-model-a default · /tmp/project
   ? for shortcuts

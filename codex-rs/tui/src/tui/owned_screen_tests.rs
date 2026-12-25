@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Exercise session ownership in an isolated process so global terminal modes cannot race tests.
 
 #![cfg(unix)]
@@ -328,8 +329,8 @@ fn assert_sixel_resize_preserves_text(resized: &str) {
         .rows(/*start*/ 25, /*width*/ 15)
         .nth(3)
         .expect("text row");
-    assert_eq!(row, "Ask Codex");
-    let (before_text, _) = resized.split_once("Ask Codex").expect("prompt text");
+    assert_eq!(row, "Ask Copilot CLI");
+    let (before_text, _) = resized.split_once("Ask Copilot CLI").expect("prompt text");
     assert!(
         before_text.contains("\x1b[2J"),
         "missing full-screen erase before the prompt"
@@ -387,9 +388,12 @@ async fn owned_screen_sixel_resize_child() {
     };
     tui.screen_size_for_event(&event).expect("narrow size");
     tui.draw(narrow.height, |frame| {
-        frame
-            .buffer
-            .set_string(/*x*/ 25, /*y*/ 3, "Ask Codex", Style::default());
+        frame.buffer.set_string(
+            /*x*/ 25,
+            /*y*/ 3,
+            "Ask Copilot CLI",
+            Style::default(),
+        );
     })
     .expect("narrow frame");
     sprite.x = 2;

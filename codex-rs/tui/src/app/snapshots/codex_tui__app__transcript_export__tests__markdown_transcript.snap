@@ -1,8 +1,9 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/transcript_export_tests.rs
 expression: "render_markdown_transcript(&cells).expect(\"exported transcript\")"
 ---
-# Codex conversation
+# Copilot CLI conversation
 
 ## User
 

@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/security_setup_tests.rs
 assertion_line: 19
 expression: rendered
@@ -12,7 +13,7 @@ expression: rendered
 
   Press a number to choose · esc to dismiss · type to continue
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   test-model-a default · /tmp/project
   ? for shortcuts

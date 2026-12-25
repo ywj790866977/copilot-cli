@@ -5,7 +5,7 @@ import { join, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, settings, PLATFORMS, writeJson, readJson, npm, run } from '../tools/common.mjs';
 import { replaceChecked, brandLauncher, rebrandSnapshot } from '../tools/branding.mjs';
-import { prepareMain, preparePlatform, validateRuntime } from '../tools/packaging.mjs';
+import { prepareMain, preparePlatform, prepareWindowsStandalone, validateRuntime } from '../tools/packaging.mjs';
 const { config, upstream, version } = settings();
 const scratch = join(ROOT, 'work');
 mkdirSync(scratch, { recursive: true });
@@ -66,6 +66,14 @@ test('both upstream update prompt entry points are disabled', () => {
   assert.ok(updates.includes('const COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;'));
   assert.equal(updates.split('if !COPILOT_ENABLE_UPSTREAM_UPDATES').length - 1, 2);
 });
+test('explicit update command uses the independent distribution channel', () => {
+  const main = read('codex-rs/cli/src/main.rs');
+  const body = main.slice(main.indexOf('async fn run_update_command('));
+  assert.ok(body.includes('npm install -g ' + config.packageName + '@latest'));
+  assert.ok(body.indexOf('if !COPILOT_ENABLE_UPSTREAM_UPDATES') < body.indexOf('codex_tui::get_update_action()'));
+  assert.ok(body.indexOf('return Ok(());') < body.indexOf('codex_tui::get_update_action()'));
+  assert.ok(main.includes('Show update instructions for this independent distribution.'));
+});
 test('main package includes license, notices and source attribution', () => {
   const directory = prepareMain(join(temp, 'main'));
   const pkg = readJson(join(directory, 'package.json'));
@@ -83,7 +91,7 @@ function fixture(platform, name = platform.id) {
   if (platform.os === 'linux') files.push('codex-resources/bwrap');
   if (platform.os === 'win32') files.push('codex-resources/codex-command-runner.exe', 'codex-resources/codex-windows-sandbox-setup.exe');
   for (const file of files) { mkdirSync(join(directory, file, '..'), { recursive: true }); writeFileSync(join(directory, file), 'fixture only'); }
-  writeJson(join(directory, 'codex-package.json'), { layoutVersion: 1, target: platform.target, version: upstream.version, variant: 'codex' });
+  writeJson(join(directory, 'codex-package.json'), { layoutVersion: 1, target: platform.target, version: upstream.version, variant: 'codex', execServer: 'bin/codex-exec-server' + suffix });
   writeJson(join(directory, 'COPILOT-BUILD.json'), { upstreamCommit: upstream.commit, packageVersion: version, packageName: config.packageName });
   return directory;
 }
@@ -141,7 +149,7 @@ test('real process launch preserves arguments, managed install root and exit sta
 });
 test('only fork workflows are active and all six targets are configured', () => {
   const active = readdirSync(join(ROOT, '.github/workflows')).filter(file => /\.ya?ml$/.test(file));
-  assert.equal(active.length, 3);
+  assert.equal(active.length, 4);
   assert.ok(active.every(file => file.startsWith('copilot-')));
   const workflow = read('.github/workflows/copilot-native.yml');
   for (const platform of PLATFORMS) assert.ok(workflow.includes('target: ' + platform.target));
@@ -166,7 +174,7 @@ test('upstream merge can resume, preserve fork changes and refresh packages', { 
   git('config', 'core.autocrlf', 'false');
   git('config', 'user.name', 'Copilot fixture test');
   git('config', 'user.email', 'fixture@example.invalid');
-  const originals = ['README.md', 'LICENSE', 'NOTICE', 'codex-cli/bin/codex.js', 'codex-rs/cli/src/main.rs', 'codex-rs/tui/src/updates.rs', 'codex-rs/tui/src/history_cell/session.rs', 'codex-rs/exec/src/event_processor_with_human_output.rs', 'codex-rs/utils/home-dir/src/lib.rs'];
+  const originals = ['codex-rs/exec/src/cli.rs', 'codex-rs/cli/src/daemon_update_tests.rs', 'package.json', 'codex-rs/tui/src/update_action.rs', 'codex-rs/cli/src/doctor/updates.rs', 'README.md', 'LICENSE', 'NOTICE', 'codex-cli/bin/codex.js', 'codex-rs/cli/src/main.rs', 'codex-rs/tui/src/updates.rs', 'codex-rs/tui/src/history_cell/session.rs', 'codex-rs/exec/src/event_processor_with_human_output.rs', 'codex-rs/utils/home-dir/src/lib.rs'];
   for (const file of originals) save(file, run('git', ['show', upstream.commit + ':' + file], { maxBuffer: 16 * 1024 * 1024 }) + '\n');
   save('.github/workflows/upstream.yml', 'name: Synthetic upstream\non: push\n');
   save('.gitignore', '/work/\n/dist/\n');
@@ -228,4 +236,50 @@ test('packed main and platform tarballs install together without network access'
   const launcher = join(destination, 'node_modules', ...config.packageName.split('/'), 'bin', config.command + '.js');
   const result = run(process.execPath, [launcher, '--eval', 'console.log("platform-package-loaded")']);
   assert.equal(result, 'platform-package-loaded');
+});
+
+test('standalone Windows npm package matches upstream executor staging without registry dependencies', () => {
+  const platform = PLATFORMS.find(p => p.id === 'win32-x64');
+  const runtime = fixture(platform, 'windows-standalone');
+  const destination = join(temp, 'standalone-windows');
+  prepareWindowsStandalone(platform.target, runtime, destination);
+  const manifest = readJson(join(destination, 'package.json'));
+  assert.equal(manifest.name, config.packageName);
+  assert.equal(manifest.version, version);
+  assert.deepEqual(manifest.os, ['win32']);
+  assert.deepEqual(manifest.cpu, ['x64']);
+  assert.equal(manifest.optionalDependencies, undefined);
+  assert.equal(manifest.dependencies, undefined);
+  assert.equal(manifest.scripts, undefined);
+  const report = JSON.parse(npm(['pack', destination, '--dry-run', '--json', '--ignore-scripts']));
+  const files = new Set(report[0].files.map(file => file.path));
+  for (const file of ['bin/codex.exe', 'bin/codex-code-mode-host.exe', 'codex-path/rg.exe', 'codex-resources/codex-command-runner.exe', 'codex-resources/codex-windows-sandbox-setup.exe']) {
+    assert.ok(files.has('vendor/' + platform.target + '/' + file), file);
+  }
+  assert.ok(!files.has('vendor/' + platform.target + '/bin/codex-exec-server.exe'));
+  assert.equal(readJson(join(destination, 'vendor', platform.target, 'codex-package.json')).execServer, undefined);
+  assert.ok(existsSync(join(runtime, 'bin/codex-exec-server.exe')));
+  assert.equal(readJson(join(runtime, 'codex-package.json')).execServer, 'bin/codex-exec-server.exe');
+  assert.throws(() => prepareWindowsStandalone(platform.target, runtime, destination), /already exists/);
+  assert.throws(() => prepareWindowsStandalone(PLATFORMS[0].target, runtime, join(temp, 'wrong-platform')), /Windows target/);
+});
+
+test('single Windows tarball installs offline and creates a global command shim', { skip: process.platform !== 'win32' || process.arch !== 'x64', timeout: 60000 }, () => {
+  const platform = PLATFORMS.find(p => p.id === 'win32-x64');
+  const runtime = fixture(platform, 'standalone-offline');
+  copyFileSync(process.execPath, join(runtime, 'bin/codex.exe'));
+  const directory = prepareWindowsStandalone(platform.target, runtime, join(temp, 'standalone-offline-package'));
+  const tarballs = join(temp, 'standalone-tarballs');
+  mkdirSync(tarballs, { recursive: true });
+  const report = JSON.parse(npm(['pack', directory, '--json', '--ignore-scripts', '--pack-destination', tarballs]));
+  const prefix = join(temp, 'global install with spaces');
+  npm(['install', '--global', '--prefix', prefix, '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(tarballs, report[0].filename)], { maxBuffer: 16 * 1024 * 1024 });
+  assert.ok(existsSync(join(prefix, config.command + '.cmd')));
+  assert.ok(existsSync(join(prefix, config.command + '.ps1')));
+  const shim = join(prefix, config.command + '.cmd');
+  const shimResult = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', '""' + shim + '" --version"'], { encoding: 'utf8', windowsVerbatimArguments: true });
+  assert.equal(shimResult.status, 0, shimResult.stderr);
+  assert.equal(shimResult.stdout.trim(), process.version);
+  const launcher = join(prefix, 'node_modules', ...config.packageName.split('/'), 'bin', config.command + '.js');
+  assert.equal(run(process.execPath, [launcher, '--eval', 'console.log("standalone-offline-loaded")']), 'standalone-offline-loaded');
 });

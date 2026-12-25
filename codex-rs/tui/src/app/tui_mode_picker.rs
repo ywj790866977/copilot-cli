@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Persist the next launch's renderer preference without touching terminal ownership.
 
 use super::App;
@@ -21,7 +22,7 @@ impl App {
                 self.chat_widget.local_settings.tui.fullscreen_transcript = enabled;
                 let mode = if enabled { "Fullscreen" } else { "Scrollback" };
                 self.chat_widget.add_info_message(
-                    format!("Saved TUI mode: {mode}. Restart Codex to apply; launch overrides still apply."),
+                    format!("Saved TUI mode: {mode}. Restart Copilot CLI to apply; launch overrides still apply."),
                     /*hint*/ None,
                 );
             }

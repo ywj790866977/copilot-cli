@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 mod auth;
 mod bedrock;
 mod gateway;
@@ -18,4 +19,4 @@ pub(crate) use trust_directory::TrustCancelAction;
 mod welcome;
 
 pub(crate) const SETUP_CONNECTION_LOST: &str =
-    "Codex lost its connection during setup. Restart Codex to continue.";
+    "Codex lost its connection during setup. Restart Copilot CLI to continue.";

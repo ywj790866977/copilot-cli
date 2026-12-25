@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: "format!(\"exec running:\\n{exec_running}\\nexec and hook running:\\n{exec_and_hook_running}\\nhistory after exec:\\n{history_after_exec}\\nhook running after exec:\\n{hook_running_after_exec}\\nquiet hook completed:\\n{quiet_hook_completed}\")"
 ---
@@ -12,7 +13,7 @@ exec and hook running:
 "• Working (0s • esc to interrupt) · checking output policy                      "
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› Ask Copilot CLI to do anything                                                "
 "                                                                                "
 "  GPT-5.6-Sol default · /tmp/project                                            "
 "  ? for shortcuts                                                               "
@@ -25,7 +26,7 @@ hook running after exec:
 "• Working (0s • esc to interrupt) · checking output policy                      "
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› Ask Copilot CLI to do anything                                                "
 "                                                                                "
 "  GPT-5.6-Sol default · /tmp/project                                            "
 "  ? for shortcuts                                                               "
@@ -34,7 +35,7 @@ quiet hook completed:
 "• Working (0s • esc to interrupt)                                               "
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› Ask Copilot CLI to do anything                                                "
 "                                                                                "
 "  GPT-5.6-Sol default · /tmp/project                                            "
 "  ? for shortcuts                                                               "

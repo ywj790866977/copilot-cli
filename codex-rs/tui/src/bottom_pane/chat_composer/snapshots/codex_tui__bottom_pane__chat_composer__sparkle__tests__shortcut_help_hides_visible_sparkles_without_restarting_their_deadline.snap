@@ -1,11 +1,12 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/bottom_pane/chat_composer/sparkle_tests.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 expires during help: false
 initial:
                             ⠈     ⢀     ⠁                 ⠂
-›⠁Ask Codex to do anything         ⠈      ⠁
+›⠁Ask Copilot CLI to do anything   ⠈      ⠁
        ⢀            ⠠     ⠄         ⠠          ⢀    ⠠     ⡀
   ? for shortcuts                                            100% context left
 shortcut help:
@@ -29,19 +30,19 @@ shortcut help:
 
   /keymap customize
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? / esc close
 after closing:
                                         ⠁               ⡀   ⠄           ⠄   ⠄
-› Ask Codex to do anything                                   ⠈
+› Ask Copilot CLI to do anything                             ⠈
       ⠠                             ⠠        ⢀ ⢀     ⡀                         ⠄
   ? for shortcuts                                            100% context left
 
 expires during help: true
 initial:
                             ⠈     ⢀     ⠁                 ⠂
-›⠁Ask Codex to do anything         ⠈      ⠁
+›⠁Ask Copilot CLI to do anything   ⠈      ⠁
        ⢀            ⠠     ⠄         ⠠          ⢀    ⠠     ⡀
   ? for shortcuts                                            100% context left
 shortcut help:
@@ -65,11 +66,11 @@ shortcut help:
 
   /keymap customize
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? / esc close
 after closing:
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? for shortcuts                                            100% context left

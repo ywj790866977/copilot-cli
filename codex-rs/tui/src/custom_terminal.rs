@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 // This is derived from `ratatui::Terminal`, which is licensed under the following terms:
 //
 // The MIT License (MIT)
@@ -1425,7 +1426,7 @@ mod tests {
                         Line::from(vec![
                             "›".bold(),
                             " ".into(),
-                            "Ask Codex to do anything".dim(),
+                            "Ask Copilot CLI to do anything".dim(),
                         ]),
                     ])
                     .render(frame.area(), frame.buffer_mut());
@@ -1448,7 +1449,7 @@ mod tests {
 
 
 
-        › Ask Codex to do anything
+        › Ask Copilot CLI to do anything
         ");
     }
 

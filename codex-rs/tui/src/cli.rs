@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use clap::Args;
 use clap::FromArgMatches;
 use clap::Parser;
@@ -27,12 +28,12 @@ pub struct Cli {
     #[arg(value_name = "PROMPT", value_hint = clap::ValueHint::Other)]
     pub prompt: Option<String>,
 
-    /// Error out when config.toml contains fields that are not recognized by this version of Codex.
+    /// Error out when config.toml contains fields that are not recognized by this version of Copilot CLI.
     #[arg(long = "strict-config", default_value_t = false)]
     pub strict_config: bool,
 
-    // Internal controls set by the top-level `codex resume` subcommand.
-    // These are not exposed as user flags on the base `codex` command.
+    // Internal controls set by the top-level `copilot resume` subcommand.
+    // These are not exposed as user flags on the base `copilot` command.
     #[clap(skip)]
     pub resume_picker: bool,
 
@@ -40,7 +41,7 @@ pub struct Cli {
     pub resume_last: bool,
 
     /// Internal: resume a specific recorded session by id (UUID). Set by the
-    /// top-level `codex resume <SESSION_ID>` wrapper; not exposed as a public flag.
+    /// top-level `copilot resume <SESSION_ID>` wrapper; not exposed as a public flag.
     #[clap(skip)]
     pub resume_session_id: Option<String>,
 
@@ -60,8 +61,8 @@ pub struct Cli {
     #[clap(skip)]
     pub agents_overview: bool,
 
-    // Internal controls set by the top-level `codex fork` subcommand.
-    // These are not exposed as user flags on the base `codex` command.
+    // Internal controls set by the top-level `copilot fork` subcommand.
+    // These are not exposed as user flags on the base `copilot` command.
     #[clap(skip)]
     pub fork_picker: bool,
 
@@ -69,7 +70,7 @@ pub struct Cli {
     pub fork_last: bool,
 
     /// Internal: fork a specific recorded session by id (UUID). Set by the
-    /// top-level `codex fork <SESSION_ID>` wrapper; not exposed as a public flag.
+    /// top-level `copilot fork <SESSION_ID>` wrapper; not exposed as a public flag.
     #[clap(skip)]
     pub fork_session_id: Option<String>,
 
@@ -169,7 +170,7 @@ fn mark_tui_args(cmd: clap::Command) -> clap::Command {
     .mut_arg("auto_review", |arg| {
         arg.conflicts_with("approval_policy").help(
             "Route approval requests through automatic review using the workspace-write sandbox. \
-             Applies to the initial conversation only. With `codex agents`, applies throughout the session.",
+             Applies to the initial conversation only. With `copilot agents`, applies throughout the session.",
         )
     })
 }

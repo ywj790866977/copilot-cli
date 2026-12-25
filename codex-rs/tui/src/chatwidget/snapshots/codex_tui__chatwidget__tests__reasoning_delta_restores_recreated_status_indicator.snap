@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: normalized_backend_snapshot(terminal.backend())
 ---
@@ -8,7 +9,7 @@ expression: normalized_backend_snapshot(terminal.backend())
 "• Checking files and preparing a response (0s • esc to interrupt) · 1 backgroun…"
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› Ask Copilot CLI to do anything                                                "
 "                                                                                "
 "  GPT-5.6-Sol default · /tmp/project                                            "
 "  ? for shortcuts                                                               "

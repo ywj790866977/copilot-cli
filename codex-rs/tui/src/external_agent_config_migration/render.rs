@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Render import choices with shared picker focus while preserving import state.
 
 use super::*;
@@ -84,12 +85,12 @@ impl WidgetRef for &ExternalAgentConfigMigrationScreen {
         let intro_lines = match self.view {
             MigrationView::Summary => vec![
                 Line::from("Bring over supported setup from another coding agent."),
-                Line::from("Codex may add files to your current project folder."),
+                Line::from("Copilot CLI may add files to your current project folder."),
                 Line::from("Your existing setup will not be changed."),
             ],
             MigrationView::Customize => vec![
                 Line::from("Choose items to import."),
-                Line::from("Codex may add files to your current project folder."),
+                Line::from("Copilot CLI may add files to your current project folder."),
                 Line::from("Your existing setup will not be changed."),
             ],
         };

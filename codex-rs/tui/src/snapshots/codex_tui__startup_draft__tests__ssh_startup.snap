@@ -17,7 +17,7 @@ prefer_inline_screen=false, owned=true
 
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? for shortcuts
 ---
@@ -27,6 +27,6 @@ prefer_inline_screen=true, owned=false
      loading
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? for shortcuts

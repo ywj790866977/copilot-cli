@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Local daemon maintenance confirms restarts and updates before acting.
 //! Restarts use normal TUI reconnection; updates run after restoring the terminal.
 
@@ -63,7 +64,7 @@ impl App {
                 "Manage this server on its host. Local daemon updates are unavailable for remote connections.",
             )
         } else if self.daemon_cli_executable.is_none() {
-            Some("Run the Codex CLI to manage the daemon from this menu.")
+            Some("Run the Copilot CLI to manage the daemon from this menu.")
         } else {
             None
         };
@@ -84,10 +85,7 @@ impl App {
             .is_some()
         });
         let mut items: Vec<SelectionItem> = [
-            (
-                DaemonUpdateSource::PublicStable,
-                "Install latest public stable",
-            ),
+            (DaemonUpdateSource::PublicStable, "Show update instructions"),
             (DaemonUpdateSource::ThisCli, "Use this CLI build"),
         ]
         .into_iter()
@@ -121,7 +119,7 @@ impl App {
                 .as_ref()
                 .filter(|connection| connection.is_local_daemon && !connection.is_managed_daemon)
                 .map(|_| {
-                    "Codex hasn't verified it manages this server. Restart it where it was started."
+                    "Copilot CLI hasn't verified it manages this server. Restart it where it was started."
                         .to_string()
                 }),
             actions: vec![Box::new(|tx| tx.send(AppEvent::ConfirmDaemonRestart))],
@@ -149,7 +147,7 @@ impl App {
             header: Box::new(DaemonMenuHeader(vec![
                 Line::from("Restart background server?".bold()),
                 Line::from("Active or queued work in other chats may be interrupted."),
-                Line::from("Codex will reconnect automatically."),
+                Line::from("Copilot CLI will reconnect automatically."),
             ])),
             items: vec![
                 SelectionItem {
@@ -180,7 +178,7 @@ impl App {
             return;
         }
         let mut explanation = match source {
-            DaemonUpdateSource::PublicStable => "Install the latest public stable release. Restore production updates; keep your automatic-update setting.".to_string(),
+            DaemonUpdateSource::PublicStable => "Show independent distribution update instructions. No package will be downloaded automatically.".to_string(),
             DaemonUpdateSource::ThisCli => {
                 let version = codex_install_context::InstallContext::current()
                     .package_manifest()
@@ -188,8 +186,8 @@ impl App {
                 format!("Use this CLI package v{version} from {}. Copy the complete package and pin it against automatic updates.", executable.display())
             }
         };
-        explanation.push_str("\nThis may restart the daemon and interrupt active or queued work.\nCodex exits to update in this terminal. Relaunch it afterward.");
-        let mut header = vec![Line::from("Update daemon and exit Codex?".bold())];
+        explanation.push_str("\nThis may restart the daemon and interrupt active or queued work.\nThe CLI exits to run this action in the terminal. Relaunch it afterward.");
+        let mut header = vec![Line::from("Continue and exit the CLI?".bold())];
         header.extend(explanation.lines().map(|line| Line::from(line.to_owned())));
         self.chat_widget.show_selection_view(SelectionViewParams {
             header: Box::new(DaemonMenuHeader(header)),

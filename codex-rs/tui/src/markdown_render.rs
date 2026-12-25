@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Low-level markdown event renderer for the TUI transcript.
 //!
 //! This module consumes `pulldown-cmark` events and emits styled `ratatui`
@@ -115,7 +116,7 @@ mod list_spacing_tests;
 mod task_list_tests;
 pub(crate) use web_links::hide_web_link_destination;
 
-/// Find file destinations in source order, including Codex file citations.
+/// Find file destinations in source order, including Copilot CLI file citations.
 pub(crate) fn file_links(input: &str, cwd: Option<&Path>) -> Vec<FileLink> {
     let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TABLES;
     let directives = InlineDirectives::new(input, options);

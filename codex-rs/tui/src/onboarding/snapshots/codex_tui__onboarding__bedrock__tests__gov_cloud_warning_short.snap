@@ -1,10 +1,11 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/onboarding/bedrock_tests.rs
 expression: initial
 ---
-Using Codex with AWS
-GovCloud
+Using Copilot CLI with
+AWS GovCloud
 
-You are using Codex with
+You are using Copilot
 > Acknowledge
 ↑/↓ scroll · enter

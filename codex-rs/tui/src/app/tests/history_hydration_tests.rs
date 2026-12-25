@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Public history requests preserve bounded metadata loading, cursor ownership and retry settings.
 
 use super::session_lifecycle_requests::recorded_params;
@@ -472,8 +473,7 @@ async fn incomplete_history_blocks_transcript_copy_save_and_replacement() -> Res
     }
     assert!(!path.try_exists()?);
     assert_eq!(std::fs::read_to_string(backup)?, "Previous export");
-    let expected =
-        "# Codex conversation\n\n## Assistant\n\nEarlier answer\n\n## Assistant\n\nNewest answer\n";
+    let expected = "# Copilot CLI conversation\n\n## Assistant\n\nEarlier answer\n\n## Assistant\n\nNewest answer\n";
     assert_eq!(tui.clipboard.copied_text(PasteSource::Clipboard), expected);
     assert_eq!(std::fs::read_to_string(recovered)?, expected);
     Ok(())

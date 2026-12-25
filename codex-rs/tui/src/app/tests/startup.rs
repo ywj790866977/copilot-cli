@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use super::session_lifecycle_requests::recorded_params;
 use super::session_lifecycle_requests::start_recording_remote_app_server;
 use super::*;
@@ -126,7 +127,7 @@ async fn uncertain_windows_sandbox_setup_keeps_intent_and_input_locked() {
         if transport_error {
             insta::assert_snapshot!(rendered, @"■ Windows sandbox setup response was lost. Waiting for completion or reconnection.");
         } else {
-            insta::assert_snapshot!(rendered, @"■ Windows sandbox setup request timed out. Waiting for completion; restart Codex if it does not finish.");
+            insta::assert_snapshot!(rendered, @"■ Windows sandbox setup request timed out. Waiting for completion; restart Copilot CLI if it does not finish.");
         }
     }
 }
@@ -212,7 +213,7 @@ fn startup_bottom_pane() -> (BottomPane, UnboundedReceiver<AppEvent>) {
             frame_requester: FrameRequester::test_dummy(),
             has_input_focus: true,
             enhanced_keys_supported: false,
-            placeholder_text: "Ask Codex to do anything".to_string(),
+            placeholder_text: "Ask Copilot CLI to do anything".to_string(),
             disable_paste_burst: true,
             animations_enabled: true,
             effects: Default::default(),
@@ -241,7 +242,7 @@ async fn late_startup_palette_refreshes_only_automatic_theme() {
         bg: (250, 250, 250),
     };
     with_test_default_colors(colors, || {
-        let mocha = render_markdown_text("Use `codex`");
+        let mocha = render_markdown_text("Use `copilot`");
         app.apply_startup_palette();
         let status = app
             .chat_widget
@@ -250,12 +251,12 @@ async fn late_startup_palette_refreshes_only_automatic_theme() {
             .as_native()
             .unwrap();
         let model_color = status.line.spans[0].style.fg;
-        insta::assert_debug_snapshot!((render_markdown_text("Use `codex`"), model_color));
+        insta::assert_debug_snapshot!((render_markdown_text("Use `copilot`"), model_color));
 
         app.local_settings.tui.theme = Some("catppuccin-mocha".to_string());
         app.restore_runtime_theme_from_config();
         app.apply_startup_palette();
-        assert_eq!(render_markdown_text("Use `codex`"), mocha);
+        assert_eq!(render_markdown_text("Use `copilot`"), mocha);
     });
 }
 
@@ -1631,7 +1632,7 @@ async fn remote_overview_startup_hides_disabled_older_server_notice() -> Result<
     app.local_settings.tui.show_server_version_notice = true;
     app.refresh_server_version_overview_notice("2.1.0");
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-    assert!(rendered.contains("Service v2.0.0 < Codex CLI v2.1.0"));
+    assert!(rendered.contains("Service v2.0.0 < Copilot CLI v2.1.0"));
     app.pending_server_version_notice =
         Some(crate::status::remote_connection::ServerVersionNotice {
             message: "Older service".to_string(),

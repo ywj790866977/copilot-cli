@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 // Forbid accidental stdout/stderr writes in the *library* portion of the TUI.
 // The standalone `codex-tui` binary prints a short help message before the
 // alternate‑screen mode starts; that file opts‑out locally via `allow`.
@@ -1684,7 +1685,7 @@ async fn run_ratatui_app(
             terminal_restore_guard.restore_silently();
             let _ = tui.terminal.clear();
             Ok(AppExitInfo::fatal(format!(
-                "No saved session found with ID {id_str}. Run `codex {action}` without an ID to choose from existing sessions."
+                "No saved session found with ID {id_str}. Run `copilot {action}` without an ID to choose from existing sessions."
             )))
         };
 

@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Authentication step UI and state transitions used by onboarding.
 //!
 //! This module owns the auth-step state machine (ChatGPT login/device-code/API
@@ -553,7 +554,10 @@ impl AuthModeWidget {
             vec!["  Sign in another way".into(), "".into()]
         } else if self.bedrock_setup_enabled || self.gcp_setup_enabled || self.gateway_setup_enabled
         {
-            vec!["  Choose how you want to use Codex.".into(), "".into()]
+            vec![
+                "  Choose how you want to use Copilot CLI.".into(),
+                "".into(),
+            ]
         } else {
             vec![
                 Line::from(vec![
@@ -804,7 +808,7 @@ impl AuthModeWidget {
             "  You're in control".into(),
             docs_line,
             "".into(),
-            "  Codex can make mistakes".into(),
+            "  Copilot CLI can make mistakes".into(),
             HyperlinkLine::new(
                 "  Review the code it writes and commands it runs"
                     .dim()
@@ -843,7 +847,7 @@ impl AuthModeWidget {
         let lines = vec![
             "✓ API key configured".fg(Color::Green).into(),
             "".into(),
-            "  Codex will use usage-based billing with your API key.".into(),
+            "  Copilot CLI will use usage-based billing with your API key.".into(),
         ];
 
         Paragraph::new(lines)
@@ -1591,7 +1595,7 @@ mod tests {
             rows.pop();
         }
         insta::assert_snapshot!(rows.join("\n"), @r###"
-          Choose how you want to use Codex.
+          Choose how you want to use Copilot CLI.
 
         > 1. Sign in with ChatGPT
              Usage included with Plus, Pro, Business, and Enterprise plans
@@ -1795,7 +1799,7 @@ mod tests {
           You're in control
           Learn about permissions and approvals in the Codex docs
 
-          Codex can make mistakes
+          Copilot CLI can make mistakes
           Review the code it writes and commands it runs
 
           Included with your ChatGPT plan

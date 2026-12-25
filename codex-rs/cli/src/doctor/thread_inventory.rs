@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Doctor check that compares rollout files against the SQLite thread inventory.
 
 use super::CheckStatus;
@@ -842,7 +843,7 @@ mod tests {
             !issue
                 .remedy
                 .as_deref()
-                .is_some_and(|remedy| remedy.starts_with("Restart Codex"))
+                .is_some_and(|remedy| remedy.starts_with("Restart Copilot CLI"))
         }));
         let missing_sample = check
             .details

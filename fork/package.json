@@ -8,7 +8,9 @@
     "check": "node tools/update-upstream.mjs",
     "sync": "node tools/update-upstream.mjs --apply",
     "prepare": "node tools/prepare-npm.mjs",
-    "pack": "node tools/pack-npm.mjs"
+    "pack": "node tools/pack-npm.mjs",
+    "pack:windows": "node tools/pack-windows.mjs",
+    "audit": "node tools/audit-branding.mjs"
   },
   "engines": {
     "node": ">=22"

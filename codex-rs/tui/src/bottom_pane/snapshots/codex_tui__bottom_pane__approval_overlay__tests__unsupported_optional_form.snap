@@ -1,9 +1,10 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/bottom_pane/approval_overlay.rs
 expression: "render_overlay_lines(&view, 80)"
 ---
 
-  Codex cannot display this form from test-server.
+  Copilot CLI cannot display this form from test-server.
 
   Server: test-server
 

@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Tracks when Codex-owned transcript scrollback must be repaired after terminal resize.
 //!
 //! Terminal scrollback is not a retained widget tree: once Codex writes wrapped lines into the
@@ -21,7 +22,7 @@ pub(crate) const TRANSCRIPT_REFLOW_DEBOUNCE: Duration = Duration::from_millis(75
 ///
 /// The state intentionally separates observed terminal width from rebuilt terminal width. Terminal
 /// emulators can report an intermediate size during drag-resize, then settle on the final size after
-/// Codex has already rebuilt scrollback. Keeping those widths distinct lets the next draw request a
+/// Copilot CLI has already rebuilt scrollback. Keeping those widths distinct lets the next draw request a
 /// final rebuild instead of assuming the latest observed size has already been repaired.
 #[derive(Debug, Default)]
 pub(crate) struct TranscriptReflowState {

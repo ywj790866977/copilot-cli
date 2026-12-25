@@ -10,7 +10,7 @@ empty (48 columns):
      loading
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? for shortcuts
 ---
@@ -20,7 +20,7 @@ configured (48 columns):
      workspace
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? for shortcuts
 ---
@@ -30,7 +30,7 @@ resuming (48 columns):
      loading
   Resuming session…
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   ? for shortcuts
 ---
@@ -55,7 +55,7 @@ multiline (48 columns):
 ---
 narrow (18 columns):
 
-  >_ Copilot CLI…
+  >_ Copilot CLI …
      loading
 
 

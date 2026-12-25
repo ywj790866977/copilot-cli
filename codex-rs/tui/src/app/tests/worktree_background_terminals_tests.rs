@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use super::*;
 use codex_app_server_protocol::JSONRPCErrorError;
 use codex_app_server_protocol::ThreadBackgroundTerminalsListResponse;
@@ -33,7 +34,7 @@ fn old_local_daemon_worktree_error_suggests_update() -> Result<()> {
     let cell = crate::history_cell::new_error_event(message.clone());
     insta::assert_snapshot!(
         lines_to_single_string(&cell.display_lines(/*width*/ 120)),
-        @"■ The local Codex service cannot check background terminals. Run `codex app-server daemon update`, then restart Codex."
+        @"■ The local Copilot CLI service cannot check background terminals. Run `copilot app-server daemon update`, then restart Copilot CLI."
     );
     assert_eq!(
         managed_worktree_creation::background_terminals_blocker(
@@ -91,7 +92,7 @@ fn old_local_daemon_worktree_error_suggests_update() -> Result<()> {
     let cell = crate::history_cell::new_error_event(message);
     insta::assert_snapshot!(
         lines_to_single_string(&cell.display_lines(/*width*/ 120)),
-        @"■ The local Codex service cannot check background terminals. Contact your administrator to update it."
+        @"■ The local Copilot CLI service cannot check background terminals. Contact your administrator to update it."
     );
     Ok(())
 }

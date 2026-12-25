@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
@@ -6,7 +7,7 @@ expression: "render_bottom_popup(&app.chat_widget, 80)"
   Running daemon: v0.153.0
 
 
-› 1. Install latest public stable
+› 1. Show update instructions
   2. Use this CLI build
   3. Restart background server
 

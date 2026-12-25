@@ -25,7 +25,7 @@ use crate::version::CODEX_CLI_VERSION;
 
 pub(crate) use crate::updates_cache::dismiss_version;
 
-// Update this independent distribution with npm install -g @your-company/copilot-cli@latest.
+// Update this independent distribution with npm install -g @ywj790866977/copilot-cli@latest.
 const COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;
 
 pub fn get_upgrade_version(config: &Config) -> Option<String> {

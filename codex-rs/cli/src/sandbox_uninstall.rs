@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Uninstalls the legacy Windows sandbox without loading config or removing user data.
 
 use clap::Args;
@@ -16,6 +17,6 @@ impl SandboxUninstallCommand {
             codex_windows_sandbox::clean_up_legacy_windows_sandbox()
         }
         #[cfg(not(target_os = "windows"))]
-        anyhow::bail!("`codex sandbox uninstall` is only supported on Windows")
+        anyhow::bail!("`copilot sandbox uninstall` is only supported on Windows")
     }
 }

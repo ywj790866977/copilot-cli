@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use std::io;
 use std::io::IsTerminal;
 use std::io::Write;
@@ -335,7 +336,7 @@ fn print_human_report(
         );
     }
     if mode == RolloutMigrationMode::DryRun && counts.eligible > 0 {
-        println!("Run `codex migrate-rollouts --apply` to migrate eligible sessions.");
+        println!("Run `copilot migrate-rollouts --apply` to migrate eligible sessions.");
     }
 
     if verbose {

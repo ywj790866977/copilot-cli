@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Status-line and terminal-title rendering helpers for `ChatWidget`.
 //!
 //! Keeping this logic in a focused submodule makes the additive title/status
@@ -235,7 +236,7 @@ impl ChatWidget {
         self.set_status_line(line.map(Into::into));
     }
 
-    /// Clears the terminal title Codex most recently wrote, if any.
+    /// Clears the terminal title Copilot CLI most recently wrote, if any.
     ///
     /// This does not attempt to restore the shell or terminal's previous title;
     /// it only clears the managed title and updates the cache after a successful

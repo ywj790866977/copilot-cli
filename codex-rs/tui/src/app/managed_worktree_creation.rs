@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Managed checkout creation and handoff from blocking Git work to the TUI event loop.
 //!
 //! Source-only blockers are checked before allocation. The completion event rechecks the
@@ -31,9 +32,9 @@ pub(super) fn background_terminals_blocker(
                             || source.message.contains("unknown method"))) =>
         {
             Some(if features.enabled(Feature::DaemonUpdates) {
-                "The local Codex service cannot check background terminals. Run `codex app-server daemon update`, then restart Codex.".to_string()
+                "The local Copilot CLI service cannot check background terminals. Run `copilot app-server daemon update`, then restart Copilot CLI.".to_string()
             } else {
-                "The local Codex service cannot check background terminals. Contact your administrator to update it.".to_string()
+                "The local Copilot CLI service cannot check background terminals. Contact your administrator to update it.".to_string()
             })
         }
         Err(_) => Some(format!(
@@ -307,7 +308,7 @@ impl App {
             Ok(_) => {
                 return self.retained_worktree_error(
                     &checkout,
-                    "The new worktree is not trusted; run Codex there.",
+                    "The new worktree is not trusted; run Copilot CLI there.",
                 );
             }
             Err(error) => {

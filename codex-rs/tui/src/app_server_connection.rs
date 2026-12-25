@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Applies the selected server's socket policy on initial connections and reconnects.
 
 use crate::AppServerTarget;
@@ -17,7 +18,7 @@ use codex_utils_absolute_path::AbsolutePathBuf;
 pub(crate) async fn connect(target: &AppServerTarget) -> color_eyre::Result<AppServerClient> {
     match target {
         AppServerTarget::Cloud => {
-            color_eyre::eyre::bail!("Reopen Codex to reconnect the cloud backend.");
+            color_eyre::eyre::bail!("Reopen Copilot CLI to reconnect the cloud backend.");
         }
         AppServerTarget::Embedded => {
             color_eyre::eyre::bail!("embedded sessions have no remote connection");

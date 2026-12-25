@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/bottom_pane/experimental_features_view_tests.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
@@ -6,8 +7,8 @@ width=68
 
   Experimental features
   Checked features are configured on. Some experimental features
-  take effect only in new tasks or after restarting the Codex
-  server.
+  take effect only in new tasks or after restarting the Copilot
+  CLI server.
 
 
 › [x] First feature  A description that fits exactly at this
@@ -21,8 +22,8 @@ width=69
 
   Experimental features
   Checked features are configured on. Some experimental features
-  take effect only in new tasks or after restarting the Codex
-  server.
+  take effect only in new tasks or after restarting the Copilot
+  CLI server.
 
 
 › [x] First feature  A description that fits exactly at this
@@ -36,8 +37,8 @@ width=70
 
   Experimental features
   Checked features are configured on. Some experimental features
-  take effect only in new tasks or after restarting the Codex
-  server.
+  take effect only in new tasks or after restarting the Copilot
+  CLI server.
 
 
 › [x] First feature  A description that fits exactly at this boundary.
@@ -49,8 +50,9 @@ width=70
 width=71
 
   Experimental features
-  Checked features are configured on. Some experimental features take
-  effect only in new tasks or after restarting the Codex server.
+  Checked features are configured on. Some experimental features
+  take effect only in new tasks or after restarting the Copilot CLI
+  server.
 
 
 › [x] First feature  A description that fits exactly at this boundary.
@@ -63,7 +65,7 @@ width=72
 
   Experimental features
   Checked features are configured on. Some experimental features take
-  effect only in new tasks or after restarting the Codex server.
+  effect only in new tasks or after restarting the Copilot CLI server.
 
 
 › [x] First feature  A description that fits exactly at this boundary.

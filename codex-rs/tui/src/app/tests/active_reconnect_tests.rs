@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Active recovery keeps local input and adopts live policy while reusing ordinary thread resume.
 
 use super::*;
@@ -516,14 +517,13 @@ async fn reconnect_restores_history_permissions_and_resumes_unsent_input() -> Re
         let notices = history
             .lines()
             .filter(|line| {
-                line.contains("Couldn't confirm whether")
-                    || line.contains("background Codex service")
+                line.contains("Couldn't confirm whether") || line.contains("background service")
             })
             .collect::<Vec<_>>()
             .join("\n");
         if deferred_notice {
             assert_snapshot!(notices, @r###"
-⚠ A background Codex service is running v2.0.0, older than your Codex CLI
+⚠ A background service is running v2.0.0, older than your Copilot CLI v2.1.0.
 "###);
         } else if edit_offline {
             assert!(notices.contains("unacknowledged prompt"));
@@ -1015,7 +1015,7 @@ async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result
                         if archived {
                             return Some(json!({"error": {
                                 "code": -32600,
-                                "message": format!("session {id} is archived. Run `codex unarchive {id}` to unarchive it first."),
+                                "message": format!("session {id} is archived. Run `copilot unarchive {id}` to unarchive it first."),
                             }}));
                         }
                     } else {

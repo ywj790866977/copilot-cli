@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/app/tests/session_lifecycle_requests.rs
 expression: "rendered_receipts.join(\"\\n\\n\")"
 ---
@@ -10,7 +11,7 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
 • Working (0s • esc to interrupt)
 
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   gpt-test default · /tmp/project
   ? for shortcuts
@@ -29,7 +30,7 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
   ↳ follow up
     ⇧← edit last queued message
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   gpt-test default · /tmp/project
   ? for shortcuts
@@ -50,7 +51,7 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
   ↳ follow up
     ⇧← edit last queued message
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   gpt-test default · /tmp/project
   ? for shortcuts

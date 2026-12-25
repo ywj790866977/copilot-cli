@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Preserve draft edits when a startup picker takes over the terminal.
 
 use std::future::Future;
@@ -44,7 +45,7 @@ impl StartupDraftPump {
             if tokio::time::Instant::now() >= deadline {
                 return Err(io::Error::new(
                     io::ErrorKind::TimedOut,
-                    "Timed out waiting for terminal input to finish. Restart Codex and paste after startup.",
+                    "Timed out waiting for terminal input to finish. Restart Copilot CLI and paste after startup.",
                 ));
             }
             self.run_until(

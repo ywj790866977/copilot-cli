@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -417,7 +418,7 @@ mod tests {
         assert_eq!(args.level, Some(LogLevelThreshold::Warn));
     }
 
-    /// Explicit database selection must not parse an overridden Codex home.
+    /// Explicit database selection must not parse an overridden Copilot CLI home.
     #[tokio::test]
     async fn direct_db_skips_codex_home_config() {
         let codex_home = tempfile::tempdir().expect("create Codex home");

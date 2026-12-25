@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use crossterm::event::KeyCode;
 use crossterm::event::KeyEvent;
 use crossterm::event::KeyEventKind;
@@ -429,7 +430,7 @@ async fn first_startup_frame_caps_the_draft_without_resizing_the_viewport() -> a
             let mut pump = quiet_startup_test_pump();
             pump.motion = crate::motion::MotionMode::Reduced;
             pump.max_conversation_width = Some(80);
-            for (text, line) in [("", "Ask Codex"), (&draft, "› draft")] {
+            for (text, line) in [("", "Ask Copilot CLI"), (&draft, "› draft")] {
                 pump.bottom_pane.insert_str(text);
                 pump.show(&mut tui)?;
 

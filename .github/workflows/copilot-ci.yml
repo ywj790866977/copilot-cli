@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: "24"
+      - run: npm --prefix fork run audit
+      - run: node fork/tools/ensure-baseline.mjs
       - run: npm --prefix fork test
       - run: npm --prefix fork run brand
       - run: git diff --exit-code

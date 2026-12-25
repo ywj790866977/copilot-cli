@@ -1,5 +1,5 @@
 {
-  "packageName": "@your-company/copilot-cli",
+  "packageName": "@ywj790866977/copilot-cli",
   "command": "copilot",
   "displayName": "Copilot CLI",
   "homeDirectory": ".copilot-cli",

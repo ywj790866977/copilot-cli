@@ -1,4 +1,5 @@
 ---
+# Modified for the independent Copilot CLI distribution.
 source: tui/src/chatwidget/tests/gateway_organization_notice_tests.rs
 assertion_line: 24
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 70))"
@@ -11,7 +12,7 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 70))"
 
   Press a number to choose · esc to dismiss · type to continue
 
-› Ask Codex to do anything
+› Ask Copilot CLI to do anything
 
   test-model-a default · /tmp/project
   ? for shortcuts

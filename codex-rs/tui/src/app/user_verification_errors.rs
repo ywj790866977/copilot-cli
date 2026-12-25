@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Keeps safe display messages and bounded categories for local verification failures.
 
 use codex_app_server_client::TypedRequestError;
@@ -12,7 +13,7 @@ use crate::app_command::UserVerificationFailure;
 pub(super) fn verification_failure(error: &TypedRequestError) -> UserVerificationFailure {
     let TypedRequestError::Server { source, .. } = error else {
         return UserVerificationFailure {
-            message: "Could not complete user verification with the local Codex binary.",
+            message: "Could not complete user verification with the local Copilot CLI binary.",
             details: UserVerificationErrorDetails::Failed {
                 reason: UserVerificationFailureReason::ServiceError,
             },
@@ -25,10 +26,10 @@ pub(super) fn verification_failure(error: &TypedRequestError) -> UserVerificatio
     let message = match details {
         Some(UserVerificationErrorDetails::InvalidRequest {
             reason: UserVerificationInvalidRequestReason::InvalidParams,
-        }) => "The local Codex binary could not verify this request.",
+        }) => "The local Copilot CLI binary could not verify this request.",
         Some(UserVerificationErrorDetails::Unavailable {
             reason: UserVerificationUnavailableReason::CredentialMissing,
-        }) => "No user-verification credential is available in the local Codex binary.",
+        }) => "No user-verification credential is available in the local Copilot CLI binary.",
         Some(UserVerificationErrorDetails::Unavailable {
             reason: UserVerificationUnavailableReason::BiometricsUnavailable,
         }) => "Biometric verification is currently unavailable on this device.",
@@ -53,7 +54,7 @@ pub(super) fn verification_failure(error: &TypedRequestError) -> UserVerificatio
         | Some(UserVerificationErrorDetails::Failed {
             reason: UserVerificationFailureReason::ServiceError,
         })
-        | None => "The local Codex binary could not complete user verification.",
+        | None => "The local Copilot CLI binary could not complete user verification.",
     };
     UserVerificationFailure {
         message,

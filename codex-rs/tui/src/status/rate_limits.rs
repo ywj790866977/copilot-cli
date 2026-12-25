@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Rate-limit and credits display shaping for status surfaces.
 //!
 //! This module maps `RateLimitSnapshot` protocol payloads into display-oriented rows that the TUI
@@ -108,7 +109,7 @@ impl RateLimitWindowDisplay {
 
 #[derive(Debug, Clone)]
 pub(crate) struct RateLimitSnapshotDisplay {
-    /// Canonical limit identifier (for example: `codex` or `codex_other`).
+    /// Canonical limit identifier (for example: `copilot` or `codex_other`).
     pub limit_id: String,
     /// Display name used in model-specific headings.
     pub limit_name: String,

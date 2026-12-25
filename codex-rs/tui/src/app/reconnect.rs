@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! TUI-only out-of-process reconnection. Each attempt initializes a fresh client and rejoins existing
 //! threads using ordinary resume/history semantics. Confirmed submissions are reconciled before
 //! unsent queues resume; uncertain submissions and old async completions remain quarantined.
@@ -53,7 +54,7 @@ pub(super) async fn reconnect(
     presentation: ReconnectPresentation,
 ) -> Result<Reconnected> {
     if matches!(target, AppServerTarget::Cloud) {
-        color_eyre::eyre::bail!("Reopen Codex to reconnect the cloud backend.");
+        color_eyre::eyre::bail!("Reopen Copilot CLI to reconnect the cloud backend.");
     }
     let mode = target.thread_params_mode();
     if matches!(target, AppServerTarget::Embedded) {
@@ -257,12 +258,12 @@ impl App {
         // The picker can take focus mid-keystroke, and drafts may be parked in other views.
         let confirmation = SelectionViewParams {
             view_id: Some(ChatWidget::RECONNECT_DISCARD_VIEW_ID),
-            title: Some("Exit Codex?".into()),
+            title: Some("Exit Copilot CLI?".into()),
             subtitle: Some("Any unsent work will be lost.".into()),
             allow_input_when_disconnected: true,
             items: vec![
                 SelectionItem {
-                    name: "Stay in Codex".into(),
+                    name: "Stay in Copilot CLI".into(),
                     dismiss_on_select: true,
                     ..Default::default()
                 },
@@ -871,7 +872,7 @@ impl App {
         #[cfg(any(target_os = "windows", test))]
         if interrupted_windows_setup {
             self.chat_widget.add_error_message(
-                "Windows sandbox setup was interrupted. Restart Codex before using Agent mode."
+                "Windows sandbox setup was interrupted. Restart Copilot CLI before using Agent mode."
                     .to_string(),
             );
         }

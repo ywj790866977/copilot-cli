@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Maintain read-only Cloud subscriptions for tasks revealed in Command Center.
 
 use super::app_server_event_targets::ServerNotificationThreadTarget::Thread;
@@ -89,7 +90,7 @@ impl CloudRows {
 
     fn check_access(&mut self, owner: BackendId) -> Result<(), &'static str> {
         if self.sign_in_required {
-            return Err("Cloud sign-in changed. Sign in again and reopen Codex.");
+            return Err("Cloud sign-in changed. Sign in again and reopen Copilot CLI.");
         }
         let handle = self.handle.as_ref();
         if handle.is_some_and(CloudRequestHandle::model_catalog_is_current) {
@@ -97,7 +98,7 @@ impl CloudRows {
         }
         self.reset();
         self.owner = Some(owner);
-        Err("Cloud connection changed. Reopen Codex to continue.")
+        Err("Cloud connection changed. Reopen Copilot CLI to continue.")
     }
 
     pub(super) fn contains(&self, key: ThreadKey) -> bool {

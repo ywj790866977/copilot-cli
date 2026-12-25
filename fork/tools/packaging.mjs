@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync, existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ROOT, PLATFORMS, settings, readJson, writeJson } from './common.mjs';
 import { brandLauncher } from './branding.mjs';
@@ -44,6 +44,16 @@ export function validateRuntime(platform, directory) {
   }
   return manifest;
 }
+function copyNpmRuntime(platform, source, destination) {
+  cpSync(source, destination, { recursive: true, dereference: true });
+  // Match upstream npm staging while preserving the canonical runtime archive.
+  // The main CLI retains the exec-server command.
+  const suffix = platform.os === 'win32' ? '.exe' : '';
+  rmSync(join(destination, 'bin', 'codex-exec-server' + suffix));
+  const manifest = readJson(join(destination, 'codex-package.json'));
+  delete manifest.execServer;
+  writeJson(join(destination, 'codex-package.json'), manifest);
+}
 export function preparePlatform(target, runtimeDirectory, destinationRoot = DIST) {
   const platform = PLATFORMS.find(p => p.target === target);
   if (!platform) throw Error('Unsupported Rust target: ' + target);
@@ -53,9 +63,28 @@ export function preparePlatform(target, runtimeDirectory, destinationRoot = DIST
   const directory = join(destinationRoot, 'platform-' + platform.id);
   if (existsSync(directory)) throw Error('Platform package directory already exists. Use a fresh output directory: ' + directory);
   mkdirSync(directory, { recursive: true });
-  cpSync(source, join(directory, 'vendor', target), { recursive: true, dereference: true });
+  copyNpmRuntime(platform, source, join(directory, 'vendor', target));
   writeJson(join(directory, 'package.json'), { ...metadata(config.packageName + '-' + platform.id, config.displayName + ' native runtime for ' + platform.id),
     os: [platform.os], cpu: [platform.cpu], files: ['vendor', 'LICENSE', 'NOTICE', 'README.md', 'UPSTREAM.json'] });
   attribution(directory);
+  return directory;
+}
+
+export function prepareWindowsStandalone(target, runtimeDirectory, destination) {
+  const platform = PLATFORMS.find(p => p.target === target && p.os === 'win32');
+  if (!platform) throw Error('Standalone Windows packaging requires a supported Windows target.');
+  const source = resolve(runtimeDirectory);
+  validateRuntime(platform, source);
+  const directory = resolve(destination);
+  if (existsSync(directory)) throw Error('Standalone output directory already exists. Use a fresh directory.');
+  prepareMain(directory);
+  const file = join(directory, 'package.json');
+  const metadata = readJson(file);
+  delete metadata.optionalDependencies;
+  metadata.os = [platform.os];
+  metadata.cpu = [platform.cpu];
+  metadata.files.push('vendor');
+  writeJson(file, metadata);
+  copyNpmRuntime(platform, source, join(directory, 'vendor', target));
   return directory;
 }

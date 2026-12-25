@@ -13,7 +13,7 @@
 | 上游提交 | cc8ab2ea5654c15673ca3095fee461c88429a0c3 |
 | 上游发布时间 | 2026-12-23 |
 | 核实日期 | 2026-12-24 |
-| npm 主包 | @your-company/copilot-cli |
+| npm 主包 | @ywj790866977/copilot-cli |
 | 命令 | copilot |
 | npm 派生版本 | 0.180.0-fork.1 |
 | 默认配置目录 | ~/.copilot-cli |
@@ -37,7 +37,7 @@
 
 本项目的维护脚本需要 Node.js 22 或更新版本。原生构建依赖 `codex-rs/rust-toolchain.toml` 指定的 Rust 工具链，并需要相应平台的 C/C++ 构建工具。
 
-先编辑 `fork/config.json`，将 `packageName` 改为你有发布权限的真实 npm 作用域。当前 `@your-company` 是预留示例。需要发布到 GitHub 仓库时，再设置自己的 `repositoryUrl`。
+当前 npm 包名见上表，已配置为本次交付使用的真实作用域。需要更换包名时，编辑 `fork/config.json` 中的 `packageName` 并重新运行改名、构建和打包。`repositoryUrl` 已配置为派生仓库地址。公开发布需要对应 npm 作用域的权限。
 
 配置完成后，在仓库根目录执行以下命令。
 
@@ -77,7 +77,7 @@ node fork/tools/pack-npm.mjs --directory dist/copilot-npm/platform-win32-x64
 以下命令在主包和对应平台包已经发布后可用。
 
 ```bash
-npm install -g @your-company/copilot-cli@latest
+npm install -g @ywj790866977/copilot-cli@latest
 copilot --version
 copilot --help
 copilot
@@ -85,9 +85,33 @@ copilot
 
 如果修改了 npm 作用域，应同步使用修改后的安装命令。
 
-`copilot` 与 GitHub Copilot CLI 的命令名相同。两者同时全局安装可能发生 npm 可执行文件冲突或 PATH 优先级问题。可使用 `npm exec --package=@your-company/copilot-cli@latest -- copilot` 明确指定包，或分别配置安装前缀。项目命名与潜在品牌混淆仍应由发布方审核。
+`copilot` 与 GitHub Copilot CLI 的命令名相同。两者同时全局安装可能发生 npm 可执行文件冲突或 PATH 优先级问题。可使用 `npm exec --package=@ywj790866977/copilot-cli@latest -- copilot` 明确指定包，或分别配置安装前缀。项目命名与潜在品牌混淆仍应由发布方审核。
 
 不会自动迁移 `~/.codex` 中的令牌、会话或配置。使用 `COPILOT_HOME` 或 `CODEX_HOME` 显式指定目录时，该目录需预先存在。保留上游认证和模型连接方式，不包含新的服务授权、模型订阅或密钥。
+
+## Windows 单包安装
+
+Windows x64 可以使用内置原生运行程序的单个 npm tarball。安装目标机器需要 Node.js 22 或更新版本，无需安装 Rust、Visual Studio 或 Python。
+
+在安装包所在目录执行以下命令。
+
+```powershell
+npm install -g --offline --no-audit --no-fund .\ywj790866977-copilot-cli-0.180.0-fork.1.tgz
+copilot --version
+copilot --help
+copilot
+```
+
+这里的文件名以当前配置和上游基线为例，后续以实际产物名称为准。copilot update 会显示派生包的更新说明，不执行上游官方发行版的自动安装。公开 npm 发布前，可用同样的本地 tarball 安装命令升级。Windows 单包包含主程序、代码执行辅助程序、Windows 沙箱辅助程序和 ripgrep。安装过程不需要下载平台依赖，也不执行安装脚本。首次模型使用仍需要完成认证，运行期间的模型调用仍需要访问相应服务。
+
+Windows 专用构建可运行 `Copilot Windows npm package` 工作流，默认只构建并上传 `copilot-windows-x64-npm` 产物。需要发布到公开 npm 时，配置真实 npm 作用域和 Environment `npm` 中的 `NPM_TOKEN`，再显式勾选 publish。该单包只支持 Windows x64。它与六平台发行主包使用相同包名，应选择一种格式发布，同一个 npm 版本无法同时发布两种内容，切换时增加 revision。
+
+本地已有完整原生运行目录时可以重新打包并验证。
+
+```powershell
+node fork/tools/pack-windows.mjs --runtime-dir dist/copilot-runtime/x86_64-pc-windows-msvc --destination dist/windows-standalone
+node fork/tools/smoke-windows.mjs --tarball dist/windows-standalone/ywj790866977-copilot-cli-0.180.0-fork.1.tgz --report dist/windows-standalone/validation.json
+```
 
 ## 跟进上游更新
 
@@ -97,7 +121,7 @@ copilot
 npm --prefix fork run check
 ```
 
-需要升级时，在自己的派生分支提交或暂存已有本地工作，然后执行以下命令。
+需要升级时，在自己的派生分支提交已有工作，或用 `git stash` 保存工作区改动，然后执行以下命令。
 
 ```bash
 npm --prefix fork run sync
@@ -121,7 +145,7 @@ node fork/tools/update-upstream.mjs --continue
 
 维护脚本测试覆盖改名规则、重复执行、平台映射、配置隔离、更新入口、许可证打包、运行时清单以及 npm 包内容。原生工作流还包含 Rust 格式检查、配置目录单元测试和实际打包安装后的版本与帮助测试。
 
-本地源码交付不等同于已通过所有平台的原生编译。应以自己的工作流运行记录为准。TUI 品牌相关测试和快照已随标题更新，完整上游测试与平台交互测试仍应在升级审核时执行。
+Windows 单包的实际安装验证结果见该次产物附带的 validation.json。其他平台的原生编译应以相应工作流运行记录为准。TUI 品牌相关测试和快照已随标题更新，完整上游测试与平台交互测试仍应在升级审核时执行。
 
 ## 主要文件
 
@@ -134,8 +158,31 @@ node fork/tools/update-upstream.mjs --continue
 | fork/tools/build-runtime.mjs | 规范化组装原生运行时 |
 | fork/tools/prepare-npm.mjs | 生成主包和平台包 |
 | fork/tools/pack-npm.mjs | 生成本地 npm tarball |
+| fork/tools/pack-windows.mjs | 生成内置 Windows 原生程序的单个 npm 安装包 |
+| fork/tools/smoke-windows.mjs | 离线安装单包并验证 Windows 命令及运行时 |
+| fork/tools/check-rust-format.mjs | 分批检查工作区 Rust 格式，兼容 Windows 命令行长度限制 |
 | fork/tools/publish-npm.mjs | 校验并按顺序发布七个包 |
 | fork/npm | 可打包的 npm 主包源码 |
 | .github/workflows/copilot-native.yml | 六平台构建和可选 npm 发布 |
+| .github/workflows/copilot-windows.yml | Windows x64 单包构建、安装验证和可选 npm 发布 |
 | .github/workflows/copilot-ci.yml | 维护脚本和 npm 内容检查 |
 | .github/workflows/copilot-upstream.yml | 每周检查上游版本 |
+
+## 品牌维护范围
+
+首页和安装说明已经独立维护，上游原始 README 保存于 `fork/upstream/README.md`。顶层命令帮助、主要交互提示和更新入口由 `presentation.mjs` 与 `update-channels.mjs` 持续应用。品牌边界与保留名称说明见 `fork/BRANDING.md`。
+
+```sh
+npm --prefix fork run audit
+```
+
+更新指令显示本发行版的升级方式，后台上游更新与 doctor 的上游 CLI 版本探测已关闭。守护进程可通过 `copilot app-server daemon update --from-cli` 从当前安装更新。`copilot app` 仍然启动上游 Codex Desktop。
+
+
+### 当前 Windows 发行内容
+
+Windows npm 包保留 `copilot exec-server` 命令。沿用上游 npm 打包策略，npm 包省略独立的 `codex-exec-server.exe` 及其 `execServer` 清单字段，规范运行时和便携版继续保留独立文件。
+
+此发行版尚未捆绑官方 Windows 包附带的语音宿主、音频 DLL 及相关许可证，语音功能未验证。当前支持范围以安装验证报告为准。主程序和辅助 EXE 尚未进行 Authenticode 签名，Windows 可能显示安全提示。
+
+Windows 单包构建使用 release 配置、opt-level z、ThinLTO、4 个 codegen units、关闭调试信息并去除符号。此设置优先减小发行体积，尚未进行性能基准测试。

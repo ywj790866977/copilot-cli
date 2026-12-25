@@ -1,0 +1,92 @@
+name: Copilot Windows npm package
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the Windows x64 standalone npm package
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: copilot-windows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    env:
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: z
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "4"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: "3.12"
+      - run: node fork/tools/ensure-baseline.mjs
+      - name: Check fork maintenance scripts
+        run: npm --prefix fork test
+      - name: Check generated branding
+        run: |
+          npm --prefix fork run brand
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code
+      - name: Build Windows x64 runtime
+        uses: ./.github/actions/build-cargo-package-binaries
+        with:
+          target: x86_64-pc-windows-msvc
+          binaries: codex codex-code-mode-host codex-exec-server codex-command-runner codex-windows-sandbox-setup
+          build-mode: release
+      - name: Check Rust formatting and home directory tests
+        working-directory: codex-rs
+        run: |
+          node ../fork/tools/check-rust-format.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test -p codex-utils-home-dir --lib --target x86_64-pc-windows-msvc
+      - name: Assemble complete runtime
+        run: node fork/tools/build-runtime.mjs --target x86_64-pc-windows-msvc
+      - name: Pack single npm installer
+        run: node fork/tools/pack-windows.mjs --runtime-dir dist/copilot-runtime/x86_64-pc-windows-msvc --destination dist/windows-standalone
+      - name: Install and test actual npm installer
+        run: |
+          $tarball = Get-ChildItem -LiteralPath dist/windows-standalone -Filter *.tgz | Select-Object -First 1
+          node fork/tools/smoke-windows.mjs --tarball $tarball.FullName --report dist/windows-standalone/validation.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: copilot-windows-x64-npm
+          path: dist/windows-standalone/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: npm
+    steps:
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: copilot-windows-x64-npm
+          path: package
+      - name: Publish Windows standalone package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(package/*.tgz)
+          test "${#files[@]}" -eq 1
+          npm publish "${files[0]}" --access public --tag latest

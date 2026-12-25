@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Cloud selection for commands that open threads. Validate after merging command scopes.
 
 use crate::CliConfigOverrides;

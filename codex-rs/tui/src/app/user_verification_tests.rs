@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Covers the controller's RPC boundary, cancellation generations, and proof redaction.
 
 use super::*;
@@ -349,7 +350,7 @@ async fn run_verification_rpc_scenario(scenario: RpcScenario) -> color_eyre::Res
         let message = if scenario == RpcScenario::RemoteWorkspace {
             "User verification is unavailable for remote workspaces."
         } else {
-            "The local Codex binary could not complete user verification."
+            "The local Copilot CLI binary could not complete user verification."
         };
         let ServerNotification::Warning(warning) = notification.as_ref() else {
             panic!("expected warning notification");

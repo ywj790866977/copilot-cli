@@ -16,12 +16,12 @@ const require = createRequire(import.meta.url);
 const codexPackageRoot = realpathSync(path.join(__dirname, ".."));
 
 const PLATFORM_PACKAGE_BY_TARGET = {
-  "x86_64-unknown-linux-musl": "@your-company/copilot-cli-linux-x64",
-  "aarch64-unknown-linux-musl": "@your-company/copilot-cli-linux-arm64",
-  "x86_64-apple-darwin": "@your-company/copilot-cli-darwin-x64",
-  "aarch64-apple-darwin": "@your-company/copilot-cli-darwin-arm64",
-  "x86_64-pc-windows-msvc": "@your-company/copilot-cli-win32-x64",
-  "aarch64-pc-windows-msvc": "@your-company/copilot-cli-win32-arm64",
+  "x86_64-unknown-linux-musl": "@ywj790866977/copilot-cli-linux-x64",
+  "aarch64-unknown-linux-musl": "@ywj790866977/copilot-cli-linux-arm64",
+  "x86_64-apple-darwin": "@ywj790866977/copilot-cli-darwin-x64",
+  "aarch64-apple-darwin": "@ywj790866977/copilot-cli-darwin-arm64",
+  "x86_64-pc-windows-msvc": "@ywj790866977/copilot-cli-win32-x64",
+  "aarch64-pc-windows-msvc": "@ywj790866977/copilot-cli-win32-arm64",
 };
 
 const { platform, arch } = process;
@@ -100,12 +100,12 @@ function findCodexExecutable() {
   const packageManager = detectPackageManager();
   const updateCommand =
     packageManager === "bun"
-      ? "bun install -g @your-company/copilot-cli@latest"
+      ? "bun install -g @ywj790866977/copilot-cli@latest"
       : packageManager === "pnpm"
-        ? "pnpm add -g @your-company/copilot-cli@latest"
+        ? "pnpm add -g @ywj790866977/copilot-cli@latest"
         : packageManager === "vite-plus"
-          ? "vp install -g @your-company/copilot-cli@latest"
-          : "npm install -g @your-company/copilot-cli@latest";
+          ? "vp install -g @ywj790866977/copilot-cli@latest"
+          : "npm install -g @ywj790866977/copilot-cli@latest";
   throw new Error(
     `Missing optional dependency ${platformPackage}. Reinstall Copilot CLI: ${updateCommand}`,
   );
@@ -120,7 +120,7 @@ function isPnpmOwnedCodexInstall(nodeModulesDir) {
 
   try {
     return (
-      realpathSync(path.join(nodeModulesDir, "@your-company", "copilot-cli")) ===
+      realpathSync(path.join(nodeModulesDir, "@ywj790866977", "copilot-cli")) ===
       codexPackageRoot
     );
   } catch {
@@ -135,24 +135,24 @@ function isVitePlusOwnedCodexInstall(packagesDir) {
 
   try {
     const metadata = JSON.parse(
-      readFileSync(path.join(packagesDir, "@your-company", "copilot-cli.json"), "utf8"),
+      readFileSync(path.join(packagesDir, "@ywj790866977", "copilot-cli.json"), "utf8"),
     );
-    if (metadata.name !== "@your-company/copilot-cli") {
+    if (metadata.name !== "@ywj790866977/copilot-cli") {
       return false;
     }
 
-    // Vite+ records the active global installation in packages/@your-company/copilot-cli.json.
+    // Vite+ records the active global installation in packages/@ywj790866977/copilot-cli.json.
     // Older installs have no ID or append a #-prefixed ID to the package name;
     // newer installs put the ID in a subdirectory of the package prefix.
     const installId = metadata.installId || "";
     const installDir = installId.startsWith("#")
-      ? path.join(packagesDir, `@your-company/copilot-cli${installId}`)
-      : path.join(packagesDir, "@your-company/copilot-cli", installId);
+      ? path.join(packagesDir, `@ywj790866977/copilot-cli${installId}`)
+      : path.join(packagesDir, "@ywj790866977/copilot-cli", installId);
     for (const nodeModulesDir of [
       path.join(installDir, "lib", "node_modules"),
       path.join(installDir, "node_modules"),
     ]) {
-      const packageRoot = path.join(nodeModulesDir, "@your-company", "copilot-cli");
+      const packageRoot = path.join(nodeModulesDir, "@ywj790866977", "copilot-cli");
       if (
         existsSync(packageRoot) &&
         realpathSync(packageRoot) === codexPackageRoot

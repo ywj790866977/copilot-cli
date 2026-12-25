@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 use super::*;
 use codex_app_server_protocol::JSONRPCErrorError;
 use pretty_assertions::assert_eq;
@@ -14,7 +15,7 @@ fn user_verification_errors_use_typed_reasons_without_raw_provider_diagnostics()
     };
     assert_eq!(
         verification_failure(&error).message,
-        "No user-verification credential is available in the local Codex binary."
+        "No user-verification credential is available in the local Copilot CLI binary."
     );
     let malformed = TypedRequestError::Server {
         method: "userVerification/verify".to_string(),
@@ -28,7 +29,7 @@ fn user_verification_errors_use_typed_reasons_without_raw_provider_diagnostics()
     };
     assert_eq!(
         verification_failure(&malformed).message,
-        "The local Codex binary could not complete user verification."
+        "The local Copilot CLI binary could not complete user verification."
     );
 }
 
