@@ -7,6 +7,14 @@ import { brandUiText, rootReadme } from '../tools/presentation.mjs';
 import { auditBranding } from '../tools/audit-branding.mjs';
 const { config, upstream, version } = settings();
 const read = file => readFileSync(join(ROOT, file), 'utf8');
+test('generated README files keep LF line endings on Windows checkouts', () => {
+  const attributes = run('git', ['check-attr', 'eol', '--', 'README.md', 'README.fork.md', 'fork/upstream/README.md']);
+  for (const file of ['README.md', 'README.fork.md', 'fork/upstream/README.md']) {
+    assert.ok(attributes.includes(file + ': eol: lf'));
+    assert.ok(!read(file).includes('\r\n'), file);
+  }
+});
+
 test('public installation entry points use this distribution and preserve original attribution', () => {
   assert.equal(read('README.md'), rootReadme(config, upstream, version));
   assert.ok(read('README.md').includes('npm install -g ' + config.packageName + '@latest'));

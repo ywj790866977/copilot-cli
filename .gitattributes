@@ -8,6 +8,7 @@ patches/v8_array_sort_elements_kind.patch text eol=lf
 
 # Independent Copilot CLI distribution
 fork/** text eol=lf
+README.md text eol=lf
 README.fork.md text eol=lf
 # Rendered terminal buffers retain fixed-width trailing padding.
 codex-rs/tui/**/*.snap whitespace=-blank-at-eol
