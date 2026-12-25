@@ -61,8 +61,17 @@ GitHub 的定时任务可能延迟。配置须先提交并推送到默认分支 
 | Repository | `copilot-cli` |
 | Workflow filename | `copilot-windows.yml` |
 | Environment name | `npm` |
+| Allowed actions | 启用 `Allow npm publish` |
 
 Workflow filename 只填写文件名，包含 `.yml`，无需填写 `.github/workflows/`。各字段区分大小写。保存后无需提供 npm 密码、验证码或长期 npm Token 给工作流。
+
+也可以使用已登录的 npm CLI 创建绑定。以下命令使用 npm 12.2.3，不会修改全局 npm 版本，npm 可能要求在浏览器完成一次双重验证。
+
+```powershell
+npm exec --yes --package=npm@12.2.3 -- npm trust github @ywj790866977/copilot-cli --repository=ywj790866977/copilot-cli --file=copilot-windows.yml --environment=npm --allow-publish --yes
+```
+
+如果该包已有 Trusted Publisher，先检查现有绑定，不要直接删除或替换仍在使用的配置。
 
 发布 job 已配置 `id-token: write`，使用 GitHub 托管 runner、Node.js 24 和 npm 11.21.0。包的 repository 元数据指向本派生仓库。原有 `NPM_TOKEN` 环境变量仍作为兼容方式保留，Trusted Publisher 配置正确时无需创建这个 secret。
 
