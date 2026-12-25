@@ -26,6 +26,11 @@ jobs:
       - run: npm --prefix fork test
       - run: npm --prefix fork run brand
       - run: git diff --exit-code
+      - uses: dtolnay/rust-toolchain@d124f86f28ff42855784ff3319f48ac182c248f8 # 1.99.1
+        with:
+          components: rustfmt
+      - name: Check Rust formatting before native builds
+        run: node fork/tools/check-rust-format.mjs
   build:
     needs: validate
     timeout-minutes: 180
@@ -82,11 +87,10 @@ jobs:
           target: ${{ matrix.target }}
           binaries: ${{ env.COPILOT_BINARIES }}
           build-mode: release
-      - name: Check Rust formatting and configuration directory tests
+      - name: Check configuration directory tests
         shell: bash
         working-directory: codex-rs
         run: |
-          node ../fork/tools/check-rust-format.mjs
           cargo test -p codex-utils-home-dir --lib --target ${{ matrix.target }}
       - name: Assemble canonical runtime
         run: node fork/tools/build-runtime.mjs --target ${{ matrix.target }}

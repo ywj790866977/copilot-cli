@@ -40,17 +40,20 @@ jobs:
           npm --prefix fork run brand
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code
+      - uses: dtolnay/rust-toolchain@d124f86f28ff42855784ff3319f48ac182c248f8 # 1.99.1
+        with:
+          components: rustfmt
+      - name: Check Rust formatting before native build
+        run: node fork/tools/check-rust-format.mjs
       - name: Build Windows x64 runtime
         uses: ./.github/actions/build-cargo-package-binaries
         with:
           target: x86_64-pc-windows-msvc
           binaries: codex codex-code-mode-host codex-exec-server codex-command-runner codex-windows-sandbox-setup
           build-mode: release
-      - name: Check Rust formatting and home directory tests
+      - name: Check home directory tests
         working-directory: codex-rs
         run: |
-          node ../fork/tools/check-rust-format.mjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test -p codex-utils-home-dir --lib --target x86_64-pc-windows-msvc
       - name: Assemble complete runtime
         run: node fork/tools/build-runtime.mjs --target x86_64-pc-windows-msvc

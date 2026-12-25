@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, settings, readJson, writeJson } from './common.mjs';
-import { replaceChecked, rustNotice, rebrandSnapshot } from './branding.mjs';
+import { replaceChecked, rustNotice, rebrandSnapshot, brandDaemonEntrypoints } from './branding.mjs';
 import { prepareMain } from './packaging.mjs';
 import { applyPresentation } from './presentation.mjs';
 import { applyUpdateChannels } from './update-channels.mjs';
@@ -48,13 +48,7 @@ const daemonFiles = [
   'codex-rs/app-server-daemon/src/migration.rs',
   'codex-rs/app-server-daemon/src/release_pruning.rs',
 ];
-for (const file of daemonFiles) edit(file, text => {
-  text = text.replaceAll('"bin/codex.exe"', '"bin/' + config.command + '.exe"');
-  text = text.replaceAll('"bin/codex"', '"bin/' + config.command + '"');
-  text = text.replaceAll('if cfg!(windows) { "codex.exe" } else { "codex" }', 'if cfg!(windows) { "' + config.command + '.exe" } else { "' + config.command + '" }');
-  text = text.replaceAll('"bin/codex" | "bin/codex.exe"', '"bin/' + config.command + '" | "bin/' + config.command + '.exe"');
-  return rustNotice(text);
-});
+for (const file of daemonFiles) edit(file, text => brandDaemonEntrypoints(text, config.command));
 edit('codex-rs/tui/src/updates.rs', text => {
   if (!text.includes('const COPILOT_ENABLE_UPSTREAM_UPDATES')) text = replaceChecked(text, 'pub fn get_upgrade_version(config: &Config)', '// Update this independent distribution with npm install -g ' + config.packageName + '@latest.\nconst COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;\n\npub fn get_upgrade_version(config: &Config)');
   text = text.replaceAll('// Update this independent distribution with npm install -g ' + previous.packageName + '@latest.', '// Update this independent distribution with npm install -g ' + config.packageName + '@latest.');

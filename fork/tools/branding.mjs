@@ -8,6 +8,17 @@ export function replaceChecked(text, before, after, expected = 1) {
   return text.replaceAll(before, after);
 }
 export function rustNotice(text) { return text.startsWith(NOTICE) ? text : NOTICE + text; }
+export function brandDaemonEntrypoints(text, command) {
+  text = text.replaceAll('"bin/codex.exe"', '"bin/' + command + '.exe"');
+  text = text.replaceAll('"bin/codex"', '"bin/' + command + '"');
+  for (const name of new Set(['codex', command])) {
+    text = text.replaceAll('if cfg!(windows) { "' + name + '.exe" } else { "' + name + '" }',
+      'if cfg!(windows) {\n        "' + command + '.exe"\n    } else {\n        "' + command + '"\n    }');
+  }
+  text = text.replaceAll('!matches!(manifest.entrypoint.as_str(), "bin/' + command + '" | "bin/' + command + '.exe")',
+    '!matches!(\n                manifest.entrypoint.as_str(),\n                "bin/' + command + '" | "bin/' + command + '.exe"\n            )');
+  return rustNotice(text);
+}
 export function rebrandSnapshot(text, before, after) {
   const lines = text.split('\n');
   const difference = before.length - after.length;

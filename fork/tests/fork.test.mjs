@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, readdirSync, statS
 import { join, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, settings, PLATFORMS, writeJson, readJson, npm, run } from '../tools/common.mjs';
-import { replaceChecked, brandLauncher, rebrandSnapshot } from '../tools/branding.mjs';
+import { replaceChecked, brandLauncher, rebrandSnapshot, brandDaemonEntrypoints } from '../tools/branding.mjs';
 import { prepareMain, preparePlatform, prepareWindowsStandalone, validateRuntime } from '../tools/packaging.mjs';
 const { config, upstream, version } = settings();
 const scratch = join(ROOT, 'work');
@@ -51,6 +51,26 @@ test('snapshot branding preserves aligned right-hand columns', () => {
   const updated = rebrandSnapshot(original, 'OpenAI Codex', 'Copilot CLI');
   assert.equal(updated.indexOf('│'), original.indexOf('│'));
   assert.equal(rebrandSnapshot('OpenAI Codex (vtest)', 'OpenAI Codex', 'Copilot CLI'), 'Copilot CLI (vtest)');
+});
+
+test('daemon executable branding preserves Rust formatting and is repeatable', () => {
+  for (const file of ['managed_install.rs', 'release_pruning.rs']) {
+    const path = 'codex-rs/app-server-daemon/src/' + file;
+    const original = run('git', ['show', upstream.commit + ':' + path]) + '\n';
+    const branded = brandDaemonEntrypoints(original, config.command);
+    assert.equal(branded, read(path).replaceAll('\r\n', '\n'));
+    assert.equal(brandDaemonEntrypoints(branded, config.command), branded);
+    assert.ok(!branded.includes('"bin/codex.exe"'));
+  }
+});
+
+test('native workflows check Rust formatting before compiling binaries', () => {
+  for (const file of ['copilot-native.yml', 'copilot-windows.yml']) {
+    const workflow = read('.github/workflows/' + file);
+    const format = workflow.indexOf('node fork/tools/check-rust-format.mjs');
+    const build = workflow.indexOf('uses: ./.github/actions/build-cargo-package-binaries');
+    assert.ok(format >= 0 && format < build, file);
+  }
 });
 test('public CLI branding and isolated default configuration are in source', () => {
   const main = read('codex-rs/cli/src/main.rs');
