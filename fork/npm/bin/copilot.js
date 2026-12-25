@@ -91,7 +91,7 @@ function findCodexExecutable() {
     vendorRoot,
     targetTriple,
     "bin",
-    process.platform === "win32" ? "codex.exe" : "codex",
+    process.platform === "win32" ? "copilot.exe" : "copilot",
   );
   if (existsSync(codexExecutable)) {
     return codexExecutable;

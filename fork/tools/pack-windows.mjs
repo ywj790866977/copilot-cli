@@ -25,7 +25,7 @@ const reports = JSON.parse(npm(['pack', staging, '--json', '--ignore-scripts', '
 const report = reports[0];
 if (report.name !== config.packageName || report.version !== version) throw Error('Packed package metadata mismatch.');
 const paths = new Set(report.files.map(file => file.path));
-for (const name of ['bin/codex.exe', 'bin/codex-code-mode-host.exe', 'codex-path/rg.exe', 'codex-resources/codex-command-runner.exe', 'codex-resources/codex-windows-sandbox-setup.exe', 'COPILOT-BUILD.json', 'codex-package.json']) {
+for (const name of ['bin/' + config.command + '.exe', 'bin/codex-code-mode-host.exe', 'codex-path/rg.exe', 'codex-resources/codex-command-runner.exe', 'codex-resources/codex-windows-sandbox-setup.exe', 'COPILOT-BUILD.json', 'codex-package.json']) {
   if (!paths.has('vendor/' + platform.target + '/' + name)) throw Error('Packed runtime is incomplete. Missing ' + name);
 }
 if (paths.has('vendor/' + platform.target + '/bin/codex-exec-server.exe')) throw Error('npm package includes the standalone executor.');

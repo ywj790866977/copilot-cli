@@ -3,6 +3,6 @@
   "command": "copilot",
   "displayName": "Copilot CLI",
   "homeDirectory": ".copilot-cli",
-  "revision": 1,
+  "revision": 2,
   "repositoryUrl": "https://github.com/ywj790866977/copilot-cli"
 }

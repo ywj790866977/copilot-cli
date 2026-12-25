@@ -104,6 +104,7 @@ test('all six native packages contain the required runtime and attribution', () 
     assert.deepEqual(pkg.os, [platform.os]);
     assert.deepEqual(pkg.cpu, [platform.cpu]);
     assert.ok(existsSync(join(directory, 'vendor', platform.target, 'codex-package.json')));
+    assert.ok(existsSync(join(directory, 'vendor', platform.target, 'bin', config.command + (platform.os === 'win32' ? '.exe' : ''))));
     assert.ok(existsSync(join(directory, 'LICENSE')));
     assert.throws(() => preparePlatform(platform.target, join(temp, 'runtimes', platform.id), join(temp, 'packages')), /already exists/);
   }
@@ -135,7 +136,7 @@ test('real process launch preserves arguments, managed install root and exit sta
   const platform = PLATFORMS.find(p => p.os === process.platform && p.cpu === process.arch);
   assert.ok(platform);
   const directory = prepareMain(join(temp, 'process-fixture'));
-  const executable = join(directory, 'vendor', platform.target, 'bin', platform.os === 'win32' ? 'codex.exe' : 'codex');
+  const executable = join(directory, 'vendor', platform.target, 'bin', platform.os === 'win32' ? config.command + '.exe' : config.command);
   mkdirSync(join(executable, '..'), { recursive: true });
   if (process.platform === 'win32') copyFileSync(process.execPath, executable);
   else symlinkSync(process.execPath, executable);
@@ -253,7 +254,7 @@ test('standalone Windows npm package matches upstream executor staging without r
   assert.equal(manifest.scripts, undefined);
   const report = JSON.parse(npm(['pack', destination, '--dry-run', '--json', '--ignore-scripts']));
   const files = new Set(report[0].files.map(file => file.path));
-  for (const file of ['bin/codex.exe', 'bin/codex-code-mode-host.exe', 'codex-path/rg.exe', 'codex-resources/codex-command-runner.exe', 'codex-resources/codex-windows-sandbox-setup.exe']) {
+  for (const file of ['bin/' + config.command + '.exe', 'bin/codex-code-mode-host.exe', 'codex-path/rg.exe', 'codex-resources/codex-command-runner.exe', 'codex-resources/codex-windows-sandbox-setup.exe']) {
     assert.ok(files.has('vendor/' + platform.target + '/' + file), file);
   }
   assert.ok(!files.has('vendor/' + platform.target + '/bin/codex-exec-server.exe'));

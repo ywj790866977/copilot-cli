@@ -47,6 +47,10 @@ export function brandLauncher(source, config) {
   source = source.replaceAll('"@openai", "codex"', JSON.stringify(scope) + ', ' + JSON.stringify(name));
   source = source.replaceAll('"@openai", "codex.json"', JSON.stringify(scope) + ', ' + JSON.stringify(name + '.json'));
   source = source.replaceAll('Reinstall Codex:', 'Reinstall ' + config.displayName + ':');
+  const executableExpression = 'process.platform === "win32" ? "codex.exe" : "codex"';
+  const brandedExecutableExpression = 'process.platform === "win32" ? "' + config.command + '.exe" : "' + config.command + '"';
+  if (!source.includes(executableExpression)) throw Error('Upstream executable path anchor changed in launcher.');
+  source = source.replace(executableExpression, brandedExecutableExpression);
   if (source.includes('@openai')) throw Error('Unconverted upstream npm scope in launcher.');
   return source;
 }

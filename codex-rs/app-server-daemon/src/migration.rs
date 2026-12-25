@@ -93,9 +93,9 @@ pub(super) async fn run(
         "installer did not prepare a latest-channel daemon package"
     );
     let entrypoint = if cfg!(windows) {
-        "bin/codex.exe"
+        "bin/copilot.exe"
     } else {
-        "bin/codex"
+        "bin/copilot"
     };
     let binary = release.join(entrypoint);
     let version = managed_install::managed_codex_version(&binary).await?;

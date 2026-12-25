@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, statSync, existsSync, rmSync, renameSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ROOT, PLATFORMS, settings, readJson, writeJson } from './common.mjs';
 import { brandLauncher } from './branding.mjs';
@@ -49,8 +49,13 @@ function copyNpmRuntime(platform, source, destination) {
   // Match upstream npm staging while preserving the canonical runtime archive.
   // The main CLI retains the exec-server command.
   const suffix = platform.os === 'win32' ? '.exe' : '';
+  const { config } = settings();
+  const upstreamEntrypoint = join(destination, 'bin', 'codex' + suffix);
+  const brandedEntrypoint = join(destination, 'bin', config.command + suffix);
+  renameSync(upstreamEntrypoint, brandedEntrypoint);
   rmSync(join(destination, 'bin', 'codex-exec-server' + suffix));
   const manifest = readJson(join(destination, 'codex-package.json'));
+  manifest.entrypoint = 'bin/' + config.command + suffix;
   delete manifest.execServer;
   writeJson(join(destination, 'codex-package.json'), manifest);
 }

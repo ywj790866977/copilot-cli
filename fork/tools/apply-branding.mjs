@@ -42,6 +42,19 @@ edit('codex-rs/utils/home-dir/src/lib.rs', text => {
   text = text.replace('/// specified by the \u0060CODEX_HOME\u0060 environment variable.', '/// specified by COPILOT_HOME or the compatible CODEX_HOME environment variable.');
   return rustNotice(text);
 });
+const daemonFiles = [
+  'codex-rs/app-server-daemon/src/managed_install.rs',
+  'codex-rs/app-server-daemon/src/prepare_install.rs',
+  'codex-rs/app-server-daemon/src/migration.rs',
+  'codex-rs/app-server-daemon/src/release_pruning.rs',
+];
+for (const file of daemonFiles) edit(file, text => {
+  text = text.replaceAll('"bin/codex.exe"', '"bin/' + config.command + '.exe"');
+  text = text.replaceAll('"bin/codex"', '"bin/' + config.command + '"');
+  text = text.replaceAll('if cfg!(windows) { "codex.exe" } else { "codex" }', 'if cfg!(windows) { "' + config.command + '.exe" } else { "' + config.command + '" }');
+  text = text.replaceAll('"bin/codex" | "bin/codex.exe"', '"bin/' + config.command + '" | "bin/' + config.command + '.exe"');
+  return rustNotice(text);
+});
 edit('codex-rs/tui/src/updates.rs', text => {
   if (!text.includes('const COPILOT_ENABLE_UPSTREAM_UPDATES')) text = replaceChecked(text, 'pub fn get_upgrade_version(config: &Config)', '// Update this independent distribution with npm install -g ' + config.packageName + '@latest.\nconst COPILOT_ENABLE_UPSTREAM_UPDATES: bool = false;\n\npub fn get_upgrade_version(config: &Config)');
   text = text.replaceAll('// Update this independent distribution with npm install -g ' + previous.packageName + '@latest.', '// Update this independent distribution with npm install -g ' + config.packageName + '@latest.');
