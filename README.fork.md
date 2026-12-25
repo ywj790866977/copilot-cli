@@ -15,7 +15,7 @@
 | 核实日期 | 2026-12-24 |
 | npm 主包 | @ywj790866977/copilot-cli |
 | 命令 | copilot |
-| npm 派生版本 | 0.180.0-fork.1 |
+| npm 派生版本 | 0.180.0-fork.2 |
 | 默认配置目录 | ~/.copilot-cli |
 
 后续基线以 `fork/upstream.json` 为准。派生包的版本规则为 `上游版本-fork.修订号`，同一上游版本的修改通过增加 `fork/config.json` 的 `revision` 发布。这里的 npm 预发布格式用于区分独立发行版，上游基线使用稳定版。

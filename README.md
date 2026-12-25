@@ -39,7 +39,7 @@ copilot update
 
 ## 维护源码
 
-当前基线为上游 `rust-v0.180.0`，派生包版本为 `0.180.0-fork.1`。版本固定信息见 [fork/upstream.json](fork/upstream.json)。
+当前基线为上游 `rust-v0.180.0`，派生包版本为 `0.180.0-fork.2`。版本固定信息见 [fork/upstream.json](fork/upstream.json)。
 
 ```sh
 npm --prefix fork test

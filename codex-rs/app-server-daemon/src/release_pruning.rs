@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Tracks dedicated selections under the installer lock. Pruning requires both lifecycle and
 //! installer locks and valid history; inspect idle packages before a single best-effort retirement.
 

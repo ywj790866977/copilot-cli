@@ -1,3 +1,4 @@
+// Modified for the independent Copilot CLI distribution. See README.fork.md.
 //! Resolves both package and legacy standalone layouts and compares installed executables.
 
 use std::path::Path;

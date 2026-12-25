@@ -175,7 +175,7 @@ test('upstream merge can resume, preserve fork changes and refresh packages', { 
   git('config', 'core.autocrlf', 'false');
   git('config', 'user.name', 'Copilot fixture test');
   git('config', 'user.email', 'fixture@example.invalid');
-  const originals = ['codex-rs/exec/src/cli.rs', 'codex-rs/cli/src/daemon_update_tests.rs', 'package.json', 'codex-rs/tui/src/update_action.rs', 'codex-rs/cli/src/doctor/updates.rs', 'README.md', 'LICENSE', 'NOTICE', 'codex-cli/bin/codex.js', 'codex-rs/cli/src/main.rs', 'codex-rs/tui/src/updates.rs', 'codex-rs/tui/src/history_cell/session.rs', 'codex-rs/exec/src/event_processor_with_human_output.rs', 'codex-rs/utils/home-dir/src/lib.rs'];
+  const originals = ['codex-rs/exec/src/cli.rs', 'codex-rs/cli/src/daemon_update_tests.rs', 'codex-rs/app-server-daemon/src/managed_install.rs', 'codex-rs/app-server-daemon/src/prepare_install.rs', 'codex-rs/app-server-daemon/src/migration.rs', 'codex-rs/app-server-daemon/src/release_pruning.rs', 'package.json', 'codex-rs/tui/src/update_action.rs', 'codex-rs/cli/src/doctor/updates.rs', 'README.md', 'LICENSE', 'NOTICE', 'codex-cli/bin/codex.js', 'codex-rs/cli/src/main.rs', 'codex-rs/tui/src/updates.rs', 'codex-rs/tui/src/history_cell/session.rs', 'codex-rs/exec/src/event_processor_with_human_output.rs', 'codex-rs/utils/home-dir/src/lib.rs'];
   for (const file of originals) save(file, run('git', ['show', upstream.commit + ':' + file], { maxBuffer: 16 * 1024 * 1024 }) + '\n');
   save('.github/workflows/upstream.yml', 'name: Synthetic upstream\non: push\n');
   save('.gitignore', '/work/\n/dist/\n');
