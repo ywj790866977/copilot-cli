@@ -6,6 +6,7 @@ on:
       - "codex-rs/**"
       - "codex-cli/**"
       - "fork/**"
+      - "!fork/**/*.md"
       - "scripts/**"
       - ".github/actions/build-cargo-package-binaries/**"
       - ".github/workflows/copilot-windows.yml"

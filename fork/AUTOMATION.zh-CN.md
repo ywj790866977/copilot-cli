@@ -7,11 +7,13 @@
 | 文件 | 功能 |
 | --- | --- |
 | `.github/workflows/copilot-upstream.yml` | 每天北京时间 12:17 检查官方稳定版，可创建同步分支和 PR，并触发验证构建 |
-| `.github/workflows/copilot-ci.yml` | Linux、Windows、macOS 上的维护脚本测试 |
+| `.github/workflows/copilot-ci.yml` | Linux、Windows、Intel macOS 上的维护脚本测试 |
 | `.github/workflows/copilot-windows.yml` | main 的相关代码变更后自动构建 Windows x64，也支持手动构建和确认发布 |
 | `.github/workflows/copilot-native.yml` | 手动构建六个平台，支持确认发布七个 npm 包 |
 
 GitHub 的定时任务可能延迟。配置须先提交并推送到默认分支 main。只修改本地文件不会启用远端自动化。
+
+维护脚本测试使用 Intel macOS runner，避免本次验证中 ARM runner 多次容量不足的问题。六平台原生发行构建仍保留 macOS ARM 目标。只修改 fork 目录下的 Markdown 文档不会触发 Windows 完整编译。
 
 ## 1. 允许自动创建 PR
 

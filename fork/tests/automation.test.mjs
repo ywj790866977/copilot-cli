@@ -43,8 +43,16 @@ test('Windows main changes build automatically with no automatic npm publication
   assert.match(workflow, /push:\n\s+branches: \[main\]/);
   assert.ok(workflow.includes('"codex-rs/**"'));
   assert.ok(workflow.includes('"fork/**"'));
+  assert.ok(workflow.includes('"!fork/**/*.md"'));
   assert.match(workflow, /publish:\n[\s\S]*?default: false/);
   assert.ok(!workflow.includes('workflow_run:'));
+});
+
+test('maintenance checks use Intel macOS runners without changing native ARM release builds', () => {
+  const checks = read('.github/workflows/copilot-ci.yml');
+  assert.ok(checks.includes('os: [ubuntu-24.04, windows-2025, macos-15-intel]'));
+  const native = read('.github/workflows/copilot-native.yml');
+  assert.match(native, /target: aarch64-apple-darwin\n\s+runner: macos-15\n\s+id: darwin-arm64/);
 });
 
 test('npm publication uses OIDC-capable npm and only accepts reviewed main', () => {
