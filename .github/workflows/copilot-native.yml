@@ -117,14 +117,14 @@ jobs:
           $tarball = Get-ChildItem -LiteralPath dist/windows-standalone -Filter *.tgz | Select-Object -First 1
           node fork/tools/smoke-windows.mjs --tarball $tarball.FullName --report dist/windows-standalone/validation.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: runner.os == 'Windows'
         with:
           name: windows-standalone-${{ matrix.id }}
           path: dist/windows-standalone/*
           if-no-files-found: error
           compression-level: 0
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: copilot-${{ matrix.id }}
           path: dist/copilot-npm/tarballs/*-${{ matrix.id }}-*.tgz
@@ -149,7 +149,7 @@ jobs:
         run: node fork/tools/pack-npm.mjs --destination dist/copilot-artifacts
       - name: Validate complete publication plan
         run: node fork/tools/publish-npm.mjs
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: copilot-all-npm-packages
           path: dist/copilot-artifacts/*.tgz
