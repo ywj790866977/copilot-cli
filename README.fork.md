@@ -54,11 +54,13 @@ node fork/tools/pack-npm.mjs
 
 ## 原生构建与发布
 
+自动同步、Windows 自动构建和 npm Trusted Publisher 的配置步骤见 [自动化配置指南](fork/AUTOMATION.zh-CN.md)。同步默认先生成检查报告，启用 `COPILOT_AUTO_SYNC=true` 后会每天创建更新 PR 并触发构建，发布仍需手动确认。
+
 最方便的方式是在自己的 GitHub 仓库手动运行 `Copilot native packages` 工作流。它配置了 Linux、macOS、Windows 的 x64 和 ARM64 六个目标，沿用上游 Cargo 构建动作，并通过上游规范化打包脚本一起打包代码执行辅助程序、ripgrep 和平台沙箱资源。
 
 工作流先构建、运行版本与帮助检查，然后生成每个平台的 npm tarball，最后汇总主包与六个平台包。下载工作流产物后可本地检查。首次运行需要核实 GitHub 账户的 runner 可用性、构建时长、磁盘空间和所有目标结果。
 
-默认只生成构建产物。确实要发布 npm 时，手动运行工作流并勾选 `publish`，同时为 `npm` GitHub Environment 配置 `NPM_TOKEN`。可为该 Environment 设置人工审核。账号必须有主包和六个平台包的发布权限。
+默认只生成构建产物。确实要发布 npm 时，手动选择 main 并勾选 `publish`。推荐按自动化配置指南为包绑定 npm Trusted Publisher，也兼容 `npm` GitHub Environment 中的 `NPM_TOKEN`。可为该 Environment 设置人工审核。账号必须有主包和六个平台包的发布权限。
 
 发布脚本会校验七个包的名称和版本，先发布平台包，最后发布主包，并显式设置 `latest` dist-tag。已经存在的同版本包会校验 registry 中的完整性值，内容一致时跳过，便于中断后重试。发布后的 npm 版本不能覆盖，修复时应递增修订号。
 
@@ -104,7 +106,7 @@ copilot
 
 这里的文件名以当前配置和上游基线为例，后续以实际产物名称为准。copilot update 会显示派生包的更新说明，不执行上游官方发行版的自动安装。公开 npm 发布前，可用同样的本地 tarball 安装命令升级。Windows 单包包含主程序、代码执行辅助程序、Windows 沙箱辅助程序和 ripgrep。安装过程不需要下载平台依赖，也不执行安装脚本。首次模型使用仍需要完成认证，运行期间的模型调用仍需要访问相应服务。
 
-Windows 专用构建可运行 `Copilot Windows npm package` 工作流，默认只构建并上传 `copilot-windows-x64-npm` 产物。需要发布到公开 npm 时，配置真实 npm 作用域和 Environment `npm` 中的 `NPM_TOKEN`，再显式勾选 publish。该单包只支持 Windows x64。它与六平台发行主包使用相同包名，应选择一种格式发布，同一个 npm 版本无法同时发布两种内容，切换时增加 revision。
+Windows 专用构建可运行 `Copilot Windows npm package` 工作流，默认只构建并上传 `copilot-windows-x64-npm` 产物，main 的相关代码变更也会自动触发构建。发布到公开 npm 前，创建名为 `npm` 的 GitHub Environment，并绑定 npm Trusted Publisher 或配置 `NPM_TOKEN`，再在 main 上手动勾选 publish。该单包只支持 Windows x64。它与六平台发行主包使用相同包名，应选择一种格式发布，同一个 npm 版本无法同时发布两种内容，切换时增加 revision。
 
 本地已有完整原生运行目录时可以重新打包并验证。
 

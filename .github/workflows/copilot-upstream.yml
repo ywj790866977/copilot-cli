@@ -1,28 +1,121 @@
-name: Copilot check upstream
+name: Copilot sync upstream
 on:
   workflow_dispatch:
+    inputs:
+      sync:
+        description: Create an update PR and build Windows when a new stable release exists
+        type: boolean
+        required: true
+        default: false
   schedule:
-    - cron: "17 4 * * 1"
+    - cron: "17 4 * * *"
 permissions:
   contents: read
+concurrency:
+  group: copilot-upstream
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: "24"
       - name: Compare GitHub stable release and npm latest
+        id: upstream
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           mkdir -p work
           node fork/tools/update-upstream.mjs --json > work/upstream-check.json
-          cat work/upstream-check.json >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const report = JSON.parse(readFileSync('work/upstream-check.json', 'utf8'));
+          if (report.sameVersionCommitChanged) throw Error('The upstream release commit changed. Review it manually.');
+          if (!/^\d+\.\d+\.\d+$/.test(report.latest.version)) throw Error('Invalid upstream version.');
+          appendFileSync(process.env.GITHUB_OUTPUT, `available=${report.updateAvailable}\nbranch=upstream/codex-${report.latest.version}\nversion=${report.latest.version}\n`);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Upstream release check\n\n```json\n' + JSON.stringify(report, null, 2) + '\n```\n');
+          NODE
+      - name: Prepare upstream update branch
+        id: prepare
+        if: steps.upstream.outputs.available == 'true' && ((github.event_name == 'schedule' && vars.COPILOT_AUTO_SYNC == 'true') || inputs.sync)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_BRANCH: ${{ steps.upstream.outputs.branch }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/openai/codex.git
+          git ls-remote --heads origin "refs/heads/$SYNC_BRANCH" > work/upstream-branch.txt
+          if test -s work/upstream-branch.txt; then
+            git fetch --no-tags origin "refs/heads/$SYNC_BRANCH:refs/remotes/origin/$SYNC_BRANCH"
+            git switch --create "$SYNC_BRANCH" --track "origin/$SYNC_BRANCH"
+            node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const { latest } = JSON.parse(readFileSync('work/upstream-check.json', 'utf8'));
+          const actual = JSON.parse(readFileSync('fork/upstream.json', 'utf8'));
+          if (actual.version !== latest.version || actual.commit !== latest.commit) throw Error('Existing sync branch differs from the official release. Review it manually.');
+          NODE
+          else
+            git switch --create "$SYNC_BRANCH"
+            node fork/tools/ensure-baseline.mjs
+            node fork/tools/update-upstream.mjs --apply --commit
+            gh auth setup-git --hostname github.com
+            git push origin "HEAD:refs/heads/$SYNC_BRANCH"
+          fi
+      - name: Open update PR and start validation builds
+        if: steps.prepare.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SYNC_BRANCH: ${{ steps.upstream.outputs.branch }}
+          UPSTREAM_VERSION: ${{ steps.upstream.outputs.version }}
+        run: |
+          set -euo pipefail
+          pr_url=$(gh pr list --base main --head "$SYNC_BRANCH" --state open --json url --jq '.[0].url // empty')
+          if test -z "$pr_url"; then
+            cat > work/upstream-pr.md <<'BODY'
+          ## Upstream update
+
+          This PR merges the latest official stable Codex CLI release and reapplies the independent Copilot CLI branding.
+
+          The sync script verifies that GitHub and npm agree on the stable release, checks the upstream commit, and runs the fork maintenance tests.
+
+          Windows native compilation, package installation checks, and cross-platform maintenance checks are dispatched separately. Review those workflow results before merging.
+
+          This PR does not publish to npm. After merging, run Copilot Windows npm package on main and enable publish to release the new version.
+          BODY
+            pr_url=$(gh pr create --base main --head "$SYNC_BRANCH" --title "Sync Codex CLI $UPSTREAM_VERSION" --body-file work/upstream-pr.md)
+          fi
+          head_sha=$(git rev-parse HEAD)
+          for workflow in copilot-ci.yml copilot-windows.yml; do
+            count=$(gh run list --workflow "$workflow" --branch "$SYNC_BRANCH" --commit "$head_sha" --event workflow_dispatch --limit 1 --json databaseId --jq 'length')
+            if test "$count" -eq 0; then
+              if test "$workflow" = copilot-windows.yml; then
+                gh workflow run "$workflow" --ref "$SYNC_BRANCH" -f publish=false
+              else
+                gh workflow run "$workflow" --ref "$SYNC_BRANCH"
+              fi
+              printf '\nDispatched %s for %s.\n' "$workflow" "$head_sha" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          printf '\nReview [upstream update PR](%s) and its validation builds. Existing branch changes were preserved.\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Explain check-only mode
+        if: steps.upstream.outputs.available == 'true' && steps.prepare.outcome == 'skipped'
+        run: echo 'A stable update exists. Set COPILOT_AUTO_SYNC=true or run this workflow manually with sync enabled to create the update PR.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        if: always()
         with:
           name: upstream-check
           path: work/upstream-check.json

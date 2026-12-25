@@ -16,6 +16,11 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
+      - name: Require main for npm publication
+        if: inputs.publish && github.ref != 'refs/heads/main'
+        run: |
+          echo 'Publish from the reviewed main branch. This branch may only build preview artifacts.' >&2
+          exit 1
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -151,10 +156,13 @@ jobs:
           if-no-files-found: error
           compression-level: 0
   publish:
-    if: inputs.publish
+    if: inputs.publish && github.ref == 'refs/heads/main'
     needs: collect
     runs-on: ubuntu-24.04
     environment: npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -163,6 +171,8 @@ jobs:
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11.21.0
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: copilot-all-npm-packages
